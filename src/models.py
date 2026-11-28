@@ -99,11 +99,14 @@ class NeuralCDEClassifier(nn.Module):
     """Neural CDE (Kidger et al. 2020): dz = f(z) dX.
 
     X joins the points (with time as an extra channel) by straight lines.
-    Each segment gets ceil(gap / max_step) RK4 steps, so a long gap (missing
-    points) gets as many solver steps as the points it replaces.
-    max_step=None gives one step per segment. We don't use torchcde.cdeint,
-    because at a data point it takes the slope of the previous segment,
-    so padding would change the result.
+    The whole batch is solved on one time grid 0, s, 2s, ... (s = max_step),
+    with one RK4 step per grid interval. When the observation times lie on
+    that grid (true here: kept points keep their original whole-number
+    times), a gap of length g gets g / s steps, as many as the points it
+    replaces. Before the first and after the last point the path is flat,
+    so the state does not move. max_step=None gives one step per segment.
+    We don't use torchcde.cdeint, because at a data point it takes the
+    slope of the previous segment, so padding would change the result.
     """
 
     def __init__(self, n_channels, n_classes, hidden=64, max_step=1.0):
@@ -129,18 +132,32 @@ class NeuralCDEClassifier(nn.Module):
     def forward(self, x, t, lengths):
         path = torch.cat([t.unsqueeze(-1), x], dim=-1)
         z = self.initial(path[:, 0])
-        deltas = torch.diff(path, dim=1)
-        if self.max_step is None:
-            n_steps = torch.ones_like(t[:, 1:])
-        else:
-            n_steps = torch.ceil(time_gaps(t)[:, 1:] / self.max_step - 1e-6).clamp(min=1)
-        for dX, n in zip(deltas.unbind(dim=1), n_steps.unbind(dim=1)):
-            # Every series takes its own number of steps; finished ones wait.
-            piece = dX / n.unsqueeze(-1)
-            for k in range(int(n.max())):
-                active = (k < n).unsqueeze(-1)
-                z = torch.where(active, self.rk4(z, piece), z)
+        if path.shape[1] > 1:
+            if self.max_step is None:
+                steps = torch.diff(path, dim=1)  # padded segments are 0
+            else:
+                steps = torch.diff(self.on_grid(path, t, lengths), dim=1)
+            for dX in steps.unbind(dim=1):
+                z = self.rk4(z, dX)
         return self.head(z)
+
+    def on_grid(self, path, t, lengths):
+        """The piecewise-linear path at the times 0, s, 2s, ... (n, G, d)."""
+        n, _, d = path.shape
+        end = int(torch.ceil(t.max() / self.max_step - 1e-6).item())
+        grid = torch.arange(end + 1, dtype=t.dtype, device=t.device) * self.max_step
+        # Segment of each grid time, kept inside the real (not padded) points.
+        idx = torch.searchsorted(t.contiguous(), grid.expand(n, -1).contiguous(),
+                                 right=True) - 1
+        last = (lengths - 2).clamp(min=0).unsqueeze(1).to(idx.device)
+        idx = torch.minimum(idx.clamp(min=0), last)
+        t0, t1 = torch.gather(t, 1, idx), torch.gather(t, 1, idx + 1)
+        span = t1 - t0
+        w = torch.where(span > 0, (grid - t0) / span.clamp(min=1e-12),
+                        torch.zeros_like(span)).clamp(0, 1).unsqueeze(-1)
+        p0 = torch.gather(path, 1, idx.unsqueeze(-1).expand(-1, -1, d))
+        p1 = torch.gather(path, 1, (idx + 1).unsqueeze(-1).expand(-1, -1, d))
+        return p0 + w * (p1 - p0)
 
 
 def build_model(name, n_channels, n_classes, hidden=64):

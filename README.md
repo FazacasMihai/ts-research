@@ -37,11 +37,23 @@ python -m experiments.tune_neural --datasets BasicMotions --models GRU
 ```
 
 `exp03_neural` trains the neural models (GRU, LSTM, CfC, Neural CDE, LTC) on the same
-datasets and the same gaps as `exp02`, and writes to `results/exp03_neural.csv`.
-The full grid is slow on a CPU; run it on a GPU (e.g. Colab). Quick check:
+datasets and the same gaps as `exp02`, and writes to `results/exp03_neural.csv`
+(or `--out`). Runs already in the output file are skipped, so a stopped run can be
+started again with the same command. Quick check:
 
 ```bash
 python -m experiments.exp03_neural --datasets BasicMotions --fracs 0 --seeds 0
+```
+
+CfC, LTC and the Neural CDE loop over the time steps in Python, so a GPU helps them
+little. On a laptop CPU it is faster to run several jobs side by side, each with its
+own `--out` file and `--threads 4` (both scripts accept `--threads`).
+
+`make_tables` recomputes every result table of the paper (means, standard deviations
+over seeds, chosen settings, costs) from the CSV files:
+
+```bash
+python -m experiments.make_tables          # add --latex for LaTeX rows
 ```
 
 `exp02_missing_data` removes 0/30/50/70% of the time points of every series and
@@ -63,7 +75,8 @@ python -m experiments.exp02_missing_data --datasets BasicMotions --seeds 0
 | `results/exp03_clean.csv` | tuned GRU, LSTM, CfC, Neural CDE on clean data, seed 0 |
 | `results/exp03_missing_fast.csv` | tuned GRU, LSTM, CfC with 30/50/70% removed, seeds 0-2 |
 
-The tuning and tuned runs were made on a Colab GPU, for example:
+Further `results/exp03_*.csv` files (one per job) are picked up by `make_tables`.
+The tuning and the first tuned runs were made on a Colab GPU, for example:
 
 ```bash
 python -m experiments.exp03_neural --params results/tune_neural_best.json \

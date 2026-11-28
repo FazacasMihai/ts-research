@@ -55,7 +55,12 @@ def main():
     parser.add_argument("--patience", type=int, default=50)
     parser.add_argument("--out", default="results/tune_neural.csv")
     parser.add_argument("--best", default="results/tune_neural_best.json")
+    parser.add_argument("--threads", type=int,
+                        help="CPU threads for PyTorch (e.g. 4 when running 4 jobs at once)")
     args = parser.parse_args()
+
+    if args.threads:
+        torch.set_num_threads(args.threads)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Device: {device}")

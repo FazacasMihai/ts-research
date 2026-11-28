@@ -96,13 +96,30 @@ assert torch.allclose(sub, fine, atol=1e-5)
 assert not torch.allclose(sub, cde(x, t, torch.full((2,), 2)))
 cde.max_step = 1.0
 
-# Neural CDE: a batch gives the same output as one series at a time.
+# Neural CDE: a batch gives the same output as one series at a time
+# (whole-number times with different gaps, as after removing points).
 x = torch.randn(16, 6, 3)
-t = torch.cumsum(torch.rand(16, 6) * 3, dim=1)
+t = torch.cumsum(torch.randint(1, 4, (16, 6)).float(), dim=1)
 lengths = torch.full((16,), 6)
 together = cde(x, t, lengths)
 one_by_one = torch.cat([cde(x[i:i + 1], t[i:i + 1], lengths[i:i + 1]) for i in range(16)])
 assert torch.allclose(together, one_by_one, atol=1e-5)
+
+# Neural CDE: in a batch with different gaps, every series gets the same
+# result as when its missing points are filled in on the line.
+def fill_in(xi, ti):
+    """Points of the straight-line path at every whole-number time."""
+    grid = torch.arange(int(ti[0]), int(ti[-1]) + 1, dtype=ti.dtype)
+    cols = [np.interp(grid.numpy(), ti.numpy(), xi[:, c].numpy()) for c in range(xi.shape[1])]
+    return torch.tensor(np.stack(cols, axis=1), dtype=xi.dtype), grid
+
+cde.max_step = 1.0
+for i in range(4):
+    xf, tf = fill_in(x[i], t[i])
+    cde.max_step = None
+    filled = cde(xf[None], tf[None], torch.tensor([len(tf)]))
+    cde.max_step = 1.0
+    assert torch.allclose(together[i], filled[0], atol=1e-4)
 
 # LTC: uses the time gaps, no NaN, and a batch = one series at a time.
 torch.manual_seed(0)

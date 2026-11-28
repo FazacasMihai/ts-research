@@ -3,12 +3,14 @@
 Uses the same datasets, gaps and seeds as exp02. 20% of the train split is
 kept aside for early stopping; the test split is used once at the end.
 One CSV row per run. --params loads the settings chosen by tune_neural.
+Runs already in the --out file are skipped, so a stopped run can be started
+again with the same command.
 
 Run from the project root:
 
     python -m experiments.exp03_neural --datasets BasicMotions --fracs 0 --seeds 0
-    python -m experiments.exp03_neural            # full grid (use a GPU / Colab)
     python -m experiments.exp03_neural --params results/tune_neural_best.json
+    # several jobs side by side on one CPU: give each its own --out and --threads 4
 """
 import argparse
 import csv
@@ -62,17 +64,28 @@ def main():
     parser.add_argument("--epochs", type=int, default=500)
     parser.add_argument("--patience", type=int, default=50)
     parser.add_argument("--out", default="results/exp03_neural.csv")
+    parser.add_argument("--threads", type=int,
+                        help="CPU threads for PyTorch (e.g. 4 when running 4 jobs at once)")
     args = parser.parse_args()
 
+    if args.threads:
+        torch.set_num_threads(args.threads)
     params = json.loads(Path(args.params).read_text()) if args.params else {}
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Device: {device}")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    with out.open("w", newline="") as f:
+    done = set()
+    if out.exists() and out.stat().st_size > 0:
+        old = pd.read_csv(out)
+        done = set(zip(old.dataset, old.missing_frac, old.seed, old.method))
+        print(f"{len(done)} runs already in {out}, skipping them")
+
+    with out.open("a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
-        writer.writeheader()
+        if not done:
+            writer.writeheader()
 
         for name in args.datasets:
             X_train, y_train, X_test, y_test = load_uea(name)
@@ -85,9 +98,12 @@ def main():
             for frac in args.fracs:
                 seeds = args.seeds[:1] if frac == 0 else args.seeds
                 for seed in seeds:
+                    todo = [m for m in args.models if (name, frac, seed, m) not in done]
+                    if not todo:
+                        continue
                     fit, val, test = prepare(X_train, y_train, X_test, y_test, frac, seed)
                     fit, val, test = fit.to(device), val.to(device), test.to(device)
-                    for method in args.models:
+                    for method in todo:
                         chosen = params.get(name, {}).get(method, {})
                         if params and not chosen:
                             print(f"  no tuned settings for {name} {method}, using defaults")
