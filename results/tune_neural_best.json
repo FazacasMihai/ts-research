@@ -12,6 +12,10 @@
       "lr": 0.01,
       "hidden": 32
     },
+    "LTC": {
+      "lr": 0.01,
+      "hidden": 64
+    },
     "NeuralCDE": {
       "lr": 0.003,
       "hidden": 32
