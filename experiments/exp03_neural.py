@@ -25,7 +25,7 @@ from sklearn.preprocessing import LabelEncoder
 
 from src.data import load_uea
 from src.missing import drop_points, series_lengths
-from src.models import MODELS, build_model, count_params
+from src.models import CONTROL_MODELS, MODELS, TUNED_AS, build_model, count_params
 from src.prep import Normaliser, to_tensors
 from src.train import evaluate, set_seed, train_model
 
@@ -36,11 +36,11 @@ FIELDS = ["dataset", "missing_frac", "seed", "method", "lr", "hidden", "n_params
           "accuracy", "macro_f1", "seconds", "epochs", "best_epoch", "device"]
 
 
-def prepare(X_train, y_train, X_test, y_test, frac, seed):
+def prepare(X_train, y_train, X_test, y_test, frac, seed, removal="random"):
     """Remove points, normalise, and split off a validation set."""
     time_scale = max(series_lengths(X_train) + series_lengths(X_test)) - 1
-    v_train, t_train = drop_points(X_train, frac, seed=(seed, 0))
-    v_test, t_test = drop_points(X_test, frac, seed=(seed, 1))
+    v_train, t_train = drop_points(X_train, frac, seed=(seed, 0), removal=removal)
+    v_test, t_test = drop_points(X_test, frac, seed=(seed, 1), removal=removal)
 
     norm = Normaliser().fit(v_train)
     train = to_tensors(norm.transform(v_train), t_train, y_train, time_scale)
@@ -56,14 +56,18 @@ def main():
     parser.add_argument("--datasets", nargs="+", default=DATASETS)
     parser.add_argument("--fracs", nargs="+", type=float, default=FRACS)
     parser.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
-    parser.add_argument("--models", nargs="+", default=MODELS, choices=MODELS)
+    parser.add_argument("--models", nargs="+", default=MODELS,
+                        choices=MODELS + CONTROL_MODELS)
+    parser.add_argument("--removal", default="random", choices=["random", "even"],
+                        help="'even' keeps evenly spaced points (control experiment)")
     parser.add_argument("--hidden", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--params", help="JSON from tune_neural (overrides --hidden, --lr)")
     # Small datasets give only 1-2 updates per epoch, so allow many epochs.
     parser.add_argument("--epochs", type=int, default=500)
     parser.add_argument("--patience", type=int, default=50)
-    parser.add_argument("--out", default="results/exp03_neural.csv")
+    parser.add_argument("--out", help="default results/exp03_neural.csv, or "
+                        "results/control_even_neural.csv with --removal even")
     parser.add_argument("--threads", type=int,
                         help="CPU threads for PyTorch (e.g. 4 when running 4 jobs at once)")
     args = parser.parse_args()
@@ -73,7 +77,8 @@ def main():
     params = json.loads(Path(args.params).read_text()) if args.params else {}
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Device: {device}")
-    out = Path(args.out)
+    out = Path(args.out or ("results/exp03_neural.csv" if args.removal == "random"
+                            else "results/control_even_neural.csv"))
     out.parent.mkdir(parents=True, exist_ok=True)
 
     done = set()
@@ -101,10 +106,12 @@ def main():
                     todo = [m for m in args.models if (name, frac, seed, m) not in done]
                     if not todo:
                         continue
-                    fit, val, test = prepare(X_train, y_train, X_test, y_test, frac, seed)
+                    fit, val, test = prepare(X_train, y_train, X_test, y_test, frac, seed,
+                                            args.removal)
                     fit, val, test = fit.to(device), val.to(device), test.to(device)
                     for method in todo:
-                        chosen = params.get(name, {}).get(method, {})
+                        tuned = params.get(name, {})
+                        chosen = tuned.get(method) or tuned.get(TUNED_AS.get(method), {})
                         if params and not chosen:
                             print(f"  no tuned settings for {name} {method}, using defaults")
                         lr = chosen.get("lr", args.lr)

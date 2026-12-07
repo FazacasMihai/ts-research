@@ -44,4 +44,20 @@ F = extract(v, signature_features, times=t, depth=2)
 assert F.shape == (5, 4 + 16)  # 4 channels (with time): 4 + 4^2
 assert np.allclose(F[0], signature_features(v[0].T, depth=2, times=t[0]))
 
+# Even removal: same number of points as random removal, evenly spaced,
+# first and last point kept, and the seed does not matter.
+for frac in (0.3, 0.5, 0.7):
+    v_r, t_r = drop_points(X, frac, seed=0)
+    v_e, t_e = drop_points(X, frac, seed=0, removal="even")
+    v_e2, t_e2 = drop_points(X, frac, seed=5, removal="even")
+    for a, b, c in zip(t_r, t_e, t_e2):
+        assert len(a) == len(b) and np.array_equal(b, c)
+        assert b[0] == 0 and b[-1] == 1
+        gaps = np.diff(b * 19)
+        assert gaps.max() - gaps.min() <= 1          # regular, up to rounding
+    for series, values, times in zip(X, v_e, t_e):
+        assert np.array_equal(values, series[:, np.rint(times * 19).astype(int)])
+v_e, t_e = drop_points(X, 0.0, removal="even")
+assert all(np.array_equal(a, b) for a, b in zip(v_e, X))
+
 print("missing-data checks passed")

@@ -68,10 +68,14 @@ def main():
     parser.add_argument("--fracs", nargs="+", type=float, default=FRACS)
     parser.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
     parser.add_argument("--methods", nargs="+", default=METHODS, choices=METHODS)
-    parser.add_argument("--out", default="results/exp02_missing_features.csv")
+    parser.add_argument("--removal", default="random", choices=["random", "even"],
+                        help="'even' keeps evenly spaced points (control experiment)")
+    parser.add_argument("--out", help="default results/exp02_missing_features.csv, or "
+                        "results/control_even_features.csv with --removal even")
     args = parser.parse_args()
 
-    out = Path(args.out)
+    out = Path(args.out or ("results/exp02_missing_features.csv" if args.removal == "random"
+                            else "results/control_even_features.csv"))
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
@@ -88,8 +92,8 @@ def main():
                 seeds = args.seeds[:1] if frac == 0 else args.seeds
                 for seed in seeds:
                     # Different (but fixed) gaps for train and test.
-                    train = (*drop_points(X_train, frac, seed=(seed, 0)), len_train)
-                    test = (*drop_points(X_test, frac, seed=(seed, 1)), len_test)
+                    train = (*drop_points(X_train, frac, (seed, 0), args.removal), len_train)
+                    test = (*drop_points(X_test, frac, (seed, 1), args.removal), len_test)
                     for method in args.methods:
                         row = {"dataset": name, "missing_frac": frac, "seed": seed,
                                "method": method,

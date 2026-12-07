@@ -135,4 +135,16 @@ together = ltc(x, t, lengths)
 one_by_one = torch.cat([ltc(x[i:i + 1], t[i:i + 1], lengths[i:i + 1]) for i in range(16)])
 assert torch.allclose(together, one_by_one, atol=1e-5)
 
+# GRU without the time-gap channel (control): ignores the times completely,
+# but padding still does not change the result.
+torch.manual_seed(0)
+nodt = build_model("GRU_noDT", n_channels=3, n_classes=2, hidden=16)
+x = torch.randn(4, 6, 3)
+lengths = torch.full((4,), 6)
+assert torch.allclose(nodt(x, even, lengths), nodt(x, uneven, lengths))
+assert count_params(nodt) < count_params(build_model("GRU", 3, 2, hidden=16))
+scores = nodt(d.x, d.t, d.lengths)
+alone = to_tensors(values[:1], times[:1], [0], time_scale=7)
+assert torch.allclose(nodt(alone.x, alone.t, alone.lengths)[0], scores[0], atol=1e-5)
+
 print("neural-model checks passed")

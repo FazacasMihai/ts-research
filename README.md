@@ -64,6 +64,37 @@ downloaded once into `data/uea/`. For a quick run:
 python -m experiments.exp02_missing_data --datasets BasicMotions --seeds 0
 ```
 
+## Control experiments
+
+Two checks that explain the missing-data results:
+
+1. **Random vs. even removal** (`--removal even`): the same number of points is
+   removed, but the kept points are evenly spaced. If a model does as well with even
+   removal as with random removal, its result depends on the series getting shorter,
+   not on the uneven time steps.
+2. **GRU without the time-gap channel** (model `GRU_noDT`, with the settings tuned for
+   GRU): shows whether the time information is what keeps GRU robust.
+
+```bash
+python -m experiments.exp02_missing_data --removal even --fracs 0.3 0.5 0.7
+python -m experiments.exp03_neural --params results/tune_neural_best.json \
+    --models GRU_noDT --threads 4 --out results/control_nodt.csv
+# even removal for the networks, e.g. 4 jobs side by side:
+python -m experiments.exp03_neural --params results/tune_neural_best.json --removal even \
+    --fracs 0.3 0.5 0.7 --models GRU LSTM CfC --threads 4 --out results/control_even_fast.csv
+python -m experiments.exp03_neural --params results/tune_neural_best.json --removal even \
+    --fracs 0.3 0.5 0.7 --models NeuralCDE --datasets BasicMotions Libras NATOPS \
+    --threads 4 --out results/control_even_ncde.csv
+python -m experiments.exp03_neural --params results/tune_neural_best.json --removal even \
+    --fracs 0.3 0.5 0.7 --models NeuralCDE --datasets ArticularyWordRecognition \
+    --threads 4 --out results/control_even_ncde_awr.csv
+python -m experiments.exp03_neural --params results/tune_neural_best.json --removal even \
+    --fracs 0.3 0.5 0.7 --models LTC --datasets BasicMotions Libras NATOPS \
+    --threads 4 --out results/control_even_ltc.csv
+```
+
+`make_tables` prints both controls next to the random-removal results.
+
 ## Codeforces data (experiment 3)
 
 `cf_download` samples new Codeforces users (rating 0 before a randomly chosen Div. 2/3/4
@@ -73,6 +104,22 @@ command can be stopped and started again:
 
 ```bash
 python -m experiments.cf_download --users 100     # pilot
+python -m experiments.cf_download --target 1000   # until 1000 users have 30+ contests
+```
+
+The input is a user's first 20 rated contests, and the label looks at the next 10,
+so `--target` counts users with at least 30 rated contests (`--min-contests`).
+
+`cf_build` turns the downloaded histories into two tasks (definitions in
+`src/cf_tasks.py`, checked by `tests_codeforces.py`). Input: the first 20 contests,
+channels rating, rating change and log(1 + place), times in days. Labels: `rise`
+(rating +100 from contest 20 to contest 30) and `active` (a 21st contest within 90 days
+of the 20th). Each task is saved to `data/codeforces/task_*.npz` with a fixed
+stratified 5-fold split; handles are not stored there.
+
+```bash
+python tests_codeforces.py
+python -m experiments.cf_build
 ```
 
 ## Results

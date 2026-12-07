@@ -18,6 +18,7 @@ Everything is cached, so the command can be stopped and run again, and a larger
 Run from the project root:
 
     python -m experiments.cf_download --users 100      # pilot, ~4 minutes
+    python -m experiments.cf_download --target 1000    # full download, ~4 hours
 """
 import argparse
 import csv
@@ -67,6 +68,11 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--users", type=int, default=0,
                         help="download the histories of the first USERS candidates")
+    parser.add_argument("--target", type=int, default=0,
+                        help="instead of --users: go on until TARGET kept users have "
+                             "at least --min-contests rated contests")
+    parser.add_argument("--min-contests", type=int, default=30,
+                        help="K + N: 20 input contests + 10 for the label")
     args = parser.parse_args()
 
     rows = sample_candidates(args.start, args.end, args.contests, args.seed)
@@ -77,9 +83,12 @@ def main():
         writer.writerows(rows)
     print(f"{len(rows)} candidates saved to {out}")
 
-    if args.users:
-        lengths, problems = [], Counter()
-        for i, (contest_id, _, handle) in enumerate(rows[:args.users], 1):
+    if args.users or args.target:
+        todo = rows if args.target else rows[:args.users]
+        lengths, problems, enough = [], Counter(), 0
+        for i, (contest_id, _, handle) in enumerate(todo, 1):
+            if args.target and enough >= args.target:
+                break
             try:
                 history = rating_history(handle)
             except RuntimeError as err:      # e.g. renamed or deleted account
@@ -90,9 +99,11 @@ def main():
                 problems["round is not their first"] += 1
                 continue
             lengths.append(len(history))
-            if i % 50 == 0:
-                print(f"  {i}/{args.users} histories")
-        print(f"\n{len(lengths)} of {args.users} candidates kept; dropped: {dict(problems)}")
+            enough += len(history) >= args.min_contests
+            if i % 100 == 0:
+                print(f"  {i} histories, {enough} with at least {args.min_contests} contests")
+        seen = len(lengths) + sum(problems.values())
+        print(f"\n{len(lengths)} of {seen} candidates kept; dropped: {dict(problems)}")
         for k in (1, 5, 10, 20, 30, 50):
             n = sum(x >= k for x in lengths)
             print(f"  at least {k:>2} rated contests: {n:>5} ({n / max(len(lengths), 1):.0%})")

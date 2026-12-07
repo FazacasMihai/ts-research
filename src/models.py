@@ -18,16 +18,18 @@ def last_valid(seq, lengths):
 
 
 class RNNClassifier(nn.Module):
-    """GRU or LSTM. The time gap is given as an extra input channel."""
+    """GRU or LSTM. The time gap is given as an extra input channel
+    (use_gaps=False leaves it out: the control model that does not see time)."""
 
-    def __init__(self, n_channels, n_classes, hidden=64, cell="gru"):
+    def __init__(self, n_channels, n_classes, hidden=64, cell="gru", use_gaps=True):
         super().__init__()
         rnn = {"gru": nn.GRU, "lstm": nn.LSTM}[cell]
-        self.rnn = rnn(n_channels + 1, hidden, batch_first=True)
+        self.use_gaps = use_gaps
+        self.rnn = rnn(n_channels + int(use_gaps), hidden, batch_first=True)
         self.head = nn.Linear(hidden, n_classes)
 
     def forward(self, x, t, lengths):
-        inputs = torch.cat([x, time_gaps(t).unsqueeze(-1)], dim=-1)
+        inputs = torch.cat([x, time_gaps(t).unsqueeze(-1)], dim=-1) if self.use_gaps else x
         out, _ = self.rnn(inputs)
         return self.head(last_valid(out, lengths))
 
@@ -163,6 +165,8 @@ class NeuralCDEClassifier(nn.Module):
 def build_model(name, n_channels, n_classes, hidden=64):
     if name == "GRU":
         return RNNClassifier(n_channels, n_classes, hidden, cell="gru")
+    if name == "GRU_noDT":
+        return RNNClassifier(n_channels, n_classes, hidden, cell="gru", use_gaps=False)
     if name == "LSTM":
         return RNNClassifier(n_channels, n_classes, hidden, cell="lstm")
     if name == "CfC":
@@ -175,6 +179,9 @@ def build_model(name, n_channels, n_classes, hidden=64):
 
 
 MODELS = ["GRU", "LSTM", "CfC", "NeuralCDE", "LTC"]
+# Control model, not tuned on its own: it uses the settings chosen for TUNED_AS[name].
+CONTROL_MODELS = ["GRU_noDT"]
+TUNED_AS = {"GRU_noDT": "GRU"}
 
 
 def count_params(model):

@@ -2,7 +2,8 @@
 
 Every number in Tables 3-7 of the case study comes from here: means and
 standard deviations over seeds (sample standard deviation, n - 1), the
-chosen hyperparameters and the costs.
+chosen hyperparameters and the costs. The two control experiments
+(results/control_*.csv) are printed too, once their files exist.
 
 Run from the project root:
 
@@ -113,6 +114,29 @@ def main():
         rows.append((m, [f"{r.n_params}", f"{r.seconds:.1f}", f"{r.seconds / r.epochs:.2f}"]))
     print_rows("Table 7, cost on BasicMotions (p = 0)", rows,
                ["size", "time (s)", "per epoch (s)"], args.latex)
+
+    # Control 1: the same number of points removed at random or evenly spaced.
+    random_runs = pd.concat([tuned, feats[feats.method == "Signature depth 3"]])
+    even_files = sorted(RESULTS.glob("control_even_*.csv"))  # features + one per neural job
+    if even_files:
+        even = pd.concat([pd.read_csv(f) for f in even_files], ignore_index=True)
+        for name in DATASETS:
+            rows = []
+            for m in NEURAL + ["Signature depth 3"]:
+                if ((even.dataset == name) & (even.method == m)).any():
+                    rows.append((f"{m}, random", accuracy_by_frac(random_runs, name, m)))
+                    rows.append((f"{m}, even", accuracy_by_frac(even, name, m)))
+            if rows:
+                print_rows(f"Control, random vs even removal: {name}", rows, header, args.latex)
+
+    # Control 2: GRU with and without the time-gap channel (random removal).
+    if (RESULTS / "control_nodt.csv").exists():
+        nodt = pd.read_csv(RESULTS / "control_nodt.csv")
+        for name in DATASETS:
+            if (nodt.dataset == name).any():
+                rows = [("GRU (with gaps)", accuracy_by_frac(tuned, name, "GRU")),
+                        ("GRU, no gaps", accuracy_by_frac(nodt, name, "GRU_noDT"))]
+                print_rows(f"Control, GRU without time gaps: {name}", rows, header, args.latex)
 
 
 if __name__ == "__main__":
