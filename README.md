@@ -64,6 +64,17 @@ downloaded once into `data/uea/`. For a quick run:
 python -m experiments.exp02_missing_data --datasets BasicMotions --seeds 0
 ```
 
+## Codeforces data (experiment 3)
+
+`cf_download` samples new Codeforces users (rating 0 before a randomly chosen Div. 2/3/4
+or Educational round of 2021-2023) and downloads their rating histories through the
+public API, one request every ~2 s. Everything is cached in `data/codeforces/`, so the
+command can be stopped and started again:
+
+```bash
+python -m experiments.cf_download --users 100     # pilot
+```
+
 ## Results
 
 | File | Contents |
