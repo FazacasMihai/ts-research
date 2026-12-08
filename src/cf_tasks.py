@@ -17,7 +17,7 @@ import numpy as np
 K = 20          # input contests
 N = 10          # contests looked at for the 'rise' label
 RISE = 100      # rating points
-DAYS = 90       # window for the 'active' label
+DAYS = 30       # window for the 'active' label (90 at first: only 8.7% inactive)
 DAY = 86400     # seconds
 
 

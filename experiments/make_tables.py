@@ -3,7 +3,8 @@
 Every number in Tables 3-7 of the case study comes from here: means and
 standard deviations over seeds (sample standard deviation, n - 1), the
 chosen hyperparameters and the costs. The two control experiments
-(results/control_*.csv) are printed too, once their files exist.
+(results/control_*.csv) and the Codeforces experiment (results/cf_results*.csv)
+are printed too, once their files exist.
 
 Run from the project root:
 
@@ -137,6 +138,28 @@ def main():
                 rows = [("GRU (with gaps)", accuracy_by_frac(tuned, name, "GRU")),
                         ("GRU, no gaps", accuracy_by_frac(nodt, name, "GRU_noDT"))]
                 print_rows(f"Control, GRU without time gaps: {name}", rows, header, args.latex)
+
+    # Codeforces (experiment 3): mean (std) over the 5 folds.
+    cf_files = sorted(RESULTS.glob("cf_results*.csv"))
+    if cf_files:
+        cf = pd.concat([pd.read_csv(f) for f in cf_files], ignore_index=True)
+        cf = cf.drop_duplicates(["task", "fold", "seed", "method"])
+        order = ["Majority class"] + FEATURES + NEURAL + ["GRU_noDT"]
+        tasks = [t for t in ["rise", "active"] if (cf.task == t).any()]
+        rows = []
+        for m in order:
+            if not (cf.method == m).any():
+                continue
+            cells = []
+            for t in tasks:
+                sub = cf[(cf.task == t) & (cf.method == m)]
+                cells += [cell(sub.accuracy), cell(sub.macro_f1)]
+            rows.append((m, cells))
+        header_cf = [f"{t} {s}" for t in tasks for s in ("acc", "macro-F1")]
+        print_rows("Codeforces, 5-fold CV (uses " + ", ".join(f.name for f in cf_files) + ")",
+                   rows, header_cf, args.latex)
+        if (RESULTS / "cf_tune_best.json").exists():
+            print("chosen settings:", (RESULTS / "cf_tune_best.json").read_text())
 
 
 if __name__ == "__main__":

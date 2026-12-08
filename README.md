@@ -113,7 +113,7 @@ so `--target` counts users with at least 30 rated contests (`--min-contests`).
 `cf_build` turns the downloaded histories into two tasks (definitions in
 `src/cf_tasks.py`, checked by `tests_codeforces.py`). Input: the first 20 contests,
 channels rating, rating change and log(1 + place), times in days. Labels: `rise`
-(rating +100 from contest 20 to contest 30) and `active` (a 21st contest within 90 days
+(rating +100 from contest 20 to contest 30) and `active` (a 21st contest within 30 days
 of the 20th). Each task is saved to `data/codeforces/task_*.npz` with a fixed
 stratified 5-fold split; handles are not stored there.
 
@@ -121,6 +121,25 @@ stratified 5-fold split; handles are not stored there.
 python tests_codeforces.py
 python -m experiments.cf_build
 ```
+
+`cf_experiment` runs every method on both tasks with the stored 5 folds (train on four
+folds, test on the fifth; the networks keep 20% of the training folds for early
+stopping) and writes one row per run to `results/cf_results.csv` (or `--out`).
+Methods: a majority-class baseline, the feature methods with logistic regression, and
+the networks (plus `GRU_noDT`). For the networks one time unit is one week. `--tune`
+runs the same grid as `tune_neural`, on fold 0 only (validation part), and writes
+`results/cf_tune.csv` and `results/cf_tune_best.json`. Runs already in an output file
+are skipped.
+
+```bash
+python -m experiments.cf_experiment --methods "Majority class" "Summary statistics"     "Signature depth 2" "Signature depth 3" "DMD (Koopman)"          # ~1 min
+python -m experiments.cf_experiment --tune --threads 4
+python -m experiments.cf_experiment --params results/cf_tune_best.json --threads 4
+```
+
+On a laptop CPU, Neural CDE and LTC take about 20 s per epoch here (GRU/LSTM/CfC
+under 1.5 s), so run them as separate jobs with their own `--methods`, `--tune-out`
+and `--out` files.
 
 ## Results
 

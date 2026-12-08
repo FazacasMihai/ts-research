@@ -45,5 +45,6 @@ early = 1_600_000_000 + 150 * DAY            # downloaded 50 days after the last
 assert label_active(h, early, k=4, days=90) is None      # cannot know yet
 assert label_active(h, early, k=4, days=40) == 0         # window already over
 assert label_active(h, early, k=2, days=90) == 1         # known even if recent
+assert label_active(h, late, k=3) == 0                   # default window: 30 days < 80
 
 print("All Codeforces task checks passed.")
