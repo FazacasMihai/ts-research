@@ -109,12 +109,12 @@ GRU without gaps & 0.586 (0.053) & 0.584 (0.053) & 0.828 (0.004) & 0.467 (0.016)
 LSTM & 0.587 (0.028) & 0.583 (0.028) & 0.831 (0.006) & 0.584 (0.025) \\
 CfC & 0.575 (0.025) & 0.568 (0.022) & 0.830 (0.012) & 0.570 (0.065) \\
 Neural CDE & -- & -- & -- & -- \\
-LTC & -- & -- & -- & -- \\
+LTC & 0.579 (0.037) & 0.574 (0.036) & 0.819 (0.011) & 0.460 (0.011) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Neural CDE and LTC rows: runs in progress.}
+\todo{Neural CDE row: runs in progress.}
 
 Three observations stand out.
 \begin{enumerate}
@@ -124,7 +124,9 @@ than the summary statistics; the GRU with gaps is better in every one of
 the five folds, by 0.11 to 0.17. This is the opposite of what we saw with
 points removed at random, where the gaps are noise rather than
 information. The LSTM (0.584) and CfC (0.570) also use the gaps, but do
-not beat the GRU, and CfC varies most between folds.
+not beat the GRU, and CfC varies most between folds. LTC receives the
+gaps too, but stays at the level of the majority class (0.460); in
+every fold its macro-F1 is between 0.451 and 0.475.
 \item The feature methods hardly beat the majority class on
 \emph{active}: the depth-3 signature reaches 0.510 macro-F1 and its
 accuracy is even below the majority class. The signature receives the
@@ -143,7 +145,9 @@ The costs follow the case study. A feature method takes at most 1.9\,s
 per fold, while a training run takes on average 8\,s for the LSTM,
 20 to 25\,s for the GRU and 61 to 90\,s for CfC; the search for these
 three models took 4.3 hours of training in total. The Neural CDE and LTC
-need about 20\,s per epoch, against less than 1\,s for the other networks.
+need about 20\,s per epoch, against less than 1\,s for the other networks;
+an LTC run took on average 210\,s on \emph{rise} and 487\,s on
+\emph{active}, and its search alone 4.7 hours.
 For the Neural CDE this is because a long gap gets one solver step per
 week, and the histories span up to about 250 weeks.
 

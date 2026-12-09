@@ -1,0 +1,128 @@
+\section{Control experiments}\label{sec:controls}
+
+Removing points at random changes two things at once: the series become
+shorter, and their time steps become uneven, with some long gaps. The case
+study cannot tell which of the two causes a drop in accuracy, nor why the
+GRU, which only receives the gaps as an extra input, is so robust. Two
+control experiments separate these effects. Both use the datasets, seeds
+and settings of Section~\ref{sec:case}.
+
+\subsection{Random against even removal}
+
+In the control, the same number of points $k$ is kept as with random
+removal, but evenly spaced: the points with indices
+$\operatorname{round}\bigl(j\,(T-1)/(k-1)\bigr)$, $j = 0, \dots, k-1$.
+The first and last points are always kept, and the gaps differ by at most
+one step. Nothing is random, so there is a single run for each $p$. If a
+method does as well with even as with random removal, its loss comes from
+the shorter series; if it does better, part of the loss comes from the
+uneven gaps. Table~\ref{tab:even} shows the result for the feature
+methods.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy of the feature methods with random removal (mean
+over three seeds, Table~\ref{tab:features}) and with even removal of the
+same number of points (one run).}
+\label{tab:even}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{$p = 0.3$} & \multicolumn{2}{c}{$p = 0.5$} & \multicolumn{2}{c}{$p = 0.7$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Method & random & even & random & even & random & even \\
+\midrule
+\multicolumn{7}{l}{\emph{BasicMotions}} \\
+Summary stats & 1.000 & 1.000 & 0.975 & 1.000 & 0.958 & 0.950 \\
+Signature $m=2$ & 0.883 & 0.950 & 0.833 & 0.875 & 0.800 & 0.800 \\
+Signature $m=3$ & 0.858 & 0.925 & 0.867 & 0.875 & 0.758 & 0.775 \\
+DMD & 0.700 & 0.775 & 0.683 & 0.700 & 0.583 & 0.825 \\
+\midrule
+\multicolumn{7}{l}{\emph{Libras}} \\
+Summary stats & 0.669 & 0.694 & 0.680 & 0.694 & 0.639 & 0.706 \\
+Signature $m=2$ & 0.407 & 0.472 & 0.435 & 0.472 & 0.389 & 0.478 \\
+Signature $m=3$ & 0.689 & 0.700 & 0.683 & 0.700 & 0.620 & 0.711 \\
+DMD & 0.420 & 0.444 & 0.424 & 0.406 & 0.380 & 0.394 \\
+\midrule
+\multicolumn{7}{l}{\emph{NATOPS}} \\
+Summary stats & 0.813 & 0.856 & 0.841 & 0.839 & 0.794 & 0.828 \\
+Signature $m=2$ & 0.831 & 0.839 & 0.843 & 0.850 & 0.819 & 0.828 \\
+Signature $m=3$ & 0.867 & 0.872 & 0.859 & 0.883 & 0.820 & 0.844 \\
+DMD & 0.333 & 0.344 & 0.315 & 0.333 & 0.265 & 0.283 \\
+\midrule
+\multicolumn{7}{l}{\emph{ArticularyWordRecognition}} \\
+Summary stats & 0.904 & 0.903 & 0.897 & 0.943 & 0.897 & 0.937 \\
+Signature $m=2$ & 0.942 & 0.943 & 0.940 & 0.943 & 0.934 & 0.937 \\
+Signature $m=3$ & 0.979 & 0.980 & 0.979 & 0.983 & 0.984 & 0.983 \\
+DMD & 0.196 & 0.180 & 0.194 & 0.173 & 0.176 & 0.153 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the signatures, even removal is at least as good as random removal in
+23 of the 24 cells, by 0.02 to 0.03 on average and by up to 0.09 (Libras,
+$p = 0.7$). With even removal the depth-3 signature on Libras keeps all of
+its clean accuracy (0.700 at $p = 0$, 0.711 at $p = 0.7$), while random
+removal costs it 0.080. So the signature does not suffer from having fewer
+points, but from the long gaps that random removal sometimes creates: a
+long gap replaces a whole part of the movement by a straight line, while
+evenly spaced points keep a coarse version of every part. The summary
+statistics also gain in 8 of the 12 cells, although they ignore the times;
+a likely reason is that even removal always keeps the first and the last
+point, which enter the total change $x_n - x_1$, and spreads the kept points
+over the whole series. DMD gives mixed results, in line with its large
+spread over seeds.
+
+\todo{Even removal for the neural models (in particular CfC on NATOPS,
+whose accuracy rose with $p$): not run yet.}
+
+\subsection{GRU without the time gaps}
+
+The GRU and LSTM receive the gap $\Delta t_i$ as an extra input channel
+(Section~\ref{sec:neural}). To see whether this is what keeps the GRU
+robust, we ran the same GRU without that channel, with the settings chosen
+for the GRU and on the same gaps. It sees the remaining values in order,
+but not when they were observed. Table~\ref{tab:nodt} compares the two.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy of the GRU with and without the gap channel, with
+the settings chosen for the GRU. $p = 0$: one run; $p > 0$: mean over
+three seeds. The GRU with gaps ran on a GPU, the GRU without gaps on the
+laptop CPU.}
+\label{tab:nodt}
+\begin{tabular}{llcccc}
+\toprule
+Dataset & GRU & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
+\midrule
+BasicMotions & with gaps & 0.850 & 0.942 & 0.892 & 0.858 \\
+& without & 0.975 & 0.908 & 0.900 & 0.842 \\
+Libras & with gaps & 0.772 & 0.687 & 0.617 & 0.446 \\
+& without & 0.678 & 0.678 & 0.578 & 0.598 \\
+NATOPS & with gaps & 0.922 & 0.915 & 0.891 & 0.850 \\
+& without & 0.911 & 0.904 & 0.913 & 0.874 \\
+ArticularyWR & with gaps & 0.867 & 0.887 & 0.888 & 0.897 \\
+& without & 0.843 & 0.894 & 0.888 & 0.904 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without the gaps the GRU is not worse. With points removed, the two
+versions differ by at most 0.04, except on Libras at $p = 0.7$, where the
+GRU without gaps is clearly better (0.598 against 0.446). The robustness
+of the GRU therefore does not come from knowing the times, but from the
+order and the values of the remaining points. This is what one should
+expect when points are removed completely at random: the gaps are then
+independent of the class, so they carry no information about it, and a
+model can at best use them to interpret the values correctly. On the
+Codeforces data, where the times are part of the behaviour, the same
+comparison gives the opposite result (Section~\ref{sec:codeforces}).
+
+At $p = 0$ every gap is 1, so the two versions see the same data except
+for one constant channel, and yet they differ by up to 0.125 (five test
+series on BasicMotions) and 0.094 on Libras. This shows how much one
+training run can vary, here also between a GPU and a CPU, and is a reminder
+that differences of this size between single runs should not be read as
+real.
