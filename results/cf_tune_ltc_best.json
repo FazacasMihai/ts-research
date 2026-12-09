@@ -1,0 +1,14 @@
+{
+  "codeforces_active": {
+    "LTC": {
+      "lr": 0.01,
+      "hidden": 32
+    }
+  },
+  "codeforces_rise": {
+    "LTC": {
+      "lr": 0.01,
+      "hidden": 32
+    }
+  }
+}

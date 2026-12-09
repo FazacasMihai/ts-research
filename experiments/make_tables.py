@@ -158,8 +158,8 @@ def main():
         header_cf = [f"{t} {s}" for t in tasks for s in ("acc", "macro-F1")]
         print_rows("Codeforces, 5-fold CV (uses " + ", ".join(f.name for f in cf_files) + ")",
                    rows, header_cf, args.latex)
-        if (RESULTS / "cf_tune_best.json").exists():
-            print("chosen settings:", (RESULTS / "cf_tune_best.json").read_text())
+        for f in sorted(RESULTS.glob("cf_tune*best.json")):  # one file per tuning job
+            print(f"chosen settings ({f.name}):", f.read_text())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,153 @@
+\section{Naturally irregular data: Codeforces rating histories}\label{sec:codeforces}
+
+In the case study the gaps were made by removing points at random. This
+section tests the methods on data whose times are irregular by nature:
+the rating histories of users of Codeforces, a competitive programming
+platform. A user takes part in contests whenever they want, so the time
+between two rated contests ranges from about two hours to almost four years, and
+how often someone takes part may itself say something about their future.
+
+\subsection{Data collection}
+
+Codeforces offers a public API\footnote{\url{https://codeforces.com/apiHelp}}
+that allows at most one request every two seconds. For every rated contest
+it lists the rating change of each participant (contest, rank, old and new
+rating, time of the update), and for every user the list of their rating
+changes. We collected the data in December 2026 as follows.
+\begin{enumerate}
+\item From all finished Div.~2, Div.~3, Div.~4 and Educational rounds held
+between 1 January 2021 and 31 December 2023, we drew 30 rated rounds at
+random (fixed seed). Rounds without rating changes were skipped and
+replaced by the next drawn round.
+\item In each of these rounds we took the \emph{newcomers}: the
+participants whose old rating was 0, which marks a first rated contest.
+This rule only holds from 2020 on (in a 2019 round newcomers start at
+1500), which is why the rounds start in 2021; the end in 2023 leaves every
+user at least three years to take part in more contests.
+\item The 29\,473 newcomers of the 30 rounds were shuffled, and their
+rating histories were downloaded in that order until 1\,000 users had at
+least 30 rated contests. This took 7\,305 histories. A user was kept only
+if the sampled round was indeed their first rated contest, which held for
+all of them.
+\end{enumerate}
+Sampling newcomers of random rounds, rather than active users, keeps the
+users who stop early: of the 7\,305 users, 57\% have at least 5 rated
+contests, 21\% at least 20 and 14\% at least 30. User names are not stored
+in the processed data and are not published.
+
+\subsection{Tasks}
+
+The input of both tasks is a user's first $K = 20$ rated contests, as a
+series with three channels: the rating after the contest, the rating
+change in it, and $\log(1 + \text{rank})$. The time of each point is the
+number of days since the first contest. The median gap between two
+contests is 6 days, but one gap in ten is longer than about a month, and
+the median user needs 218 days (\emph{rise}) or 264 days (\emph{active})
+for their first 20 contests, the slowest almost five years. Two labels look only at what happens after contest 20:
+\begin{itemize}
+\item \emph{rise}: the rating after contest 30 is at least 100 points
+higher than after contest 20 (users with at least 30 contests);
+\item \emph{active}: the user takes part in a 21st rated contest within 30
+days of the 20th (users with at least 20 contests). A user without a 21st
+contest whose window was not yet over when the history was downloaded
+would be left out; at 30 days this concerns no one.
+\end{itemize}
+The thresholds were fixed before any model was run, with one rule agreed
+in advance: they could be changed once, using only the label counts, if
+the smaller class had less than 15\% of the users. The \emph{active} label
+first used a window of 90 days, which left only 8.7\% inactive users; the
+window was then set to 30 days, the longest window that satisfies the
+rule. This gives 1\,000 users for \emph{rise} (48.7\% positive) and
+1\,528 users for \emph{active} (82.7\% positive).
+
+\subsection{Protocol}
+
+There is no official split, so we use stratified 5-fold cross-validation
+with one fixed assignment of users to folds, the same for every method.
+Each fold is the test set once, and the other four are the training set.
+The methods and the training are those of Section~\ref{sec:model}, with
+three changes. First, for the networks one time unit is one week, close to
+the median gap, in the same way as one original step is one unit for the
+UEA data; the smallest gap of LTC is set to 0.01 weeks, below every real
+gap, so that again only the first point is affected. Second, DMD needs an
+even grid, so each series is interpolated onto 20 evenly spaced points.
+Third, $H$ and $\eta$ are chosen on the validation part of the first
+fold's training set only, and then used for all five folds. We add two
+baselines: the \emph{majority class}, which always predicts the most
+common label of the training set, and a GRU without the gap channel, which
+sees the values in order but not their times. Since \emph{active} is
+unbalanced, its main metric is macro-F1: the majority class already
+reaches 82.7\% accuracy there, but only 0.453 macro-F1.
+
+\subsection{Results}
+
+Table~\ref{tab:codeforces} shows the results. All runs were made on the
+laptop CPU of Section~\ref{sec:setup}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Codeforces tasks: test accuracy and macro-F1, mean over the five
+folds with the standard deviation in brackets. The best value of each
+column is in bold.}
+\label{tab:codeforces}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\emph{rise}} & \multicolumn{2}{c}{\emph{active}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Method & Accuracy & Macro-F1 & Accuracy & Macro-F1 \\
+\midrule
+Majority class & 0.513 (0.003) & 0.339 (0.001) & 0.827 (0.000) & 0.453 (0.000) \\
+Summary stats & 0.588 (0.040) & 0.582 (0.042) & 0.829 (0.002) & 0.468 (0.015) \\
+Signature $m=2$ & 0.569 (0.035) & 0.565 (0.037) & 0.828 (0.012) & 0.500 (0.035) \\
+Signature $m=3$ & 0.574 (0.018) & 0.572 (0.019) & 0.817 (0.012) & 0.510 (0.039) \\
+DMD & 0.562 (0.028) & 0.558 (0.026) & 0.827 (0.001) & 0.456 (0.009) \\
+\midrule
+GRU & \textbf{0.591} (0.037) & \textbf{0.587} (0.033) & \textbf{0.834} (0.012) & \textbf{0.615} (0.030) \\
+GRU without gaps & 0.586 (0.053) & 0.584 (0.053) & 0.828 (0.004) & 0.467 (0.016) \\
+LSTM & 0.587 (0.028) & 0.583 (0.028) & 0.831 (0.006) & 0.584 (0.025) \\
+CfC & 0.575 (0.025) & 0.568 (0.022) & 0.830 (0.012) & 0.570 (0.065) \\
+Neural CDE & -- & -- & -- & -- \\
+LTC & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Neural CDE and LTC rows: runs in progress.}
+
+Three observations stand out.
+\begin{enumerate}
+\item On \emph{active}, the times carry most of the signal. The GRU with
+the gap channel reaches 0.615 macro-F1, and without it 0.467, hardly more
+than the summary statistics; the GRU with gaps is better in every one of
+the five folds, by 0.11 to 0.17. This is the opposite of what we saw with
+points removed at random, where the gaps are noise rather than
+information. The LSTM (0.584) and CfC (0.570) also use the gaps, but do
+not beat the GRU, and CfC varies most between folds.
+\item The feature methods hardly beat the majority class on
+\emph{active}: the depth-3 signature reaches 0.510 macro-F1 and its
+accuracy is even below the majority class. The signature receives the
+time as a channel, but with logistic regression on 84 features it does not
+seem to pick up the pattern that the networks find, which is probably
+related to the most recent gaps.
+\item On \emph{rise} all methods are close: between 0.562 and 0.591
+accuracy, against 0.513 for the majority class, with fold-to-fold
+deviations of 0.02 to 0.05. The summary statistics are as good as the
+best network, and the GRU without gaps is as good as the GRU with them.
+The first 20 contests of a user seem to say little about the change of
+their rating over the next ten.
+\end{enumerate}
+
+The costs follow the case study. A feature method takes at most 1.9\,s
+per fold, while a training run takes on average 8\,s for the LSTM,
+20 to 25\,s for the GRU and 61 to 90\,s for CfC; the search for these
+three models took 4.3 hours of training in total. The Neural CDE and LTC
+need about 20\,s per epoch, against less than 1\,s for the other networks.
+For the Neural CDE this is because a long gap gets one solver step per
+week, and the histories span up to about 250 weeks.
+
+Two limitations are specific to this experiment. Both tasks only include
+users who stayed for at least 20 (or 30) contests, about a fifth of all
+newcomers, so the results do not describe new users in general. And the
+labels were chosen by us; other thresholds may give a different ranking.
