@@ -1,0 +1,14 @@
+{
+  "codeforces_active": {
+    "NeuralCDE": {
+      "lr": 0.003,
+      "hidden": 64
+    }
+  },
+  "codeforces_rise": {
+    "NeuralCDE": {
+      "lr": 0.001,
+      "hidden": 64
+    }
+  }
+}

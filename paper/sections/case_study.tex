@@ -4,9 +4,8 @@ This section reports the results on the four datasets of
 Table~\ref{tab:datasets}. The feature methods were run on the full grid of
 Section~\ref{sec:design}. For the neural models there are three sets of
 runs: a first, untuned check of all five models; the hyperparameter
-search; and a test run of the tuned models, for four models on clean data
-and for GRU, LSTM and CfC also with missing points. The full grid for the
-Neural CDE and LTC with missing points was not run, because of its cost.
+search; and a test run of the tuned models on the full grid, clean and
+with missing points.
 
 \subsection{Setup}\label{sec:setup}
 
@@ -15,9 +14,13 @@ scikit-learn 1.9 \cite{pedregosa2011sklearn} and PyTorch 2.15; the
 datasets are loaded with aeon 1.6, and the CfC and LTC cells come from
 ncps 1.0.1. The signatures and DMD are our own NumPy code. The feature
 methods and the first neural run were made on one laptop CPU (Intel Core
-Ultra 7 155H, 32 GB of memory); the hyperparameter search and the tuned
-runs were made on a GPU in Google Colab. All times are wall-clock times
-and are only comparable between runs on the same machine. The code, the
+Ultra 7 155H, 32 GB of memory); most of the hyperparameter search and
+the tuned runs of the GRU, LSTM and CfC were made on a GPU in Google
+Colab. The slowest parts, namely the LTC search on
+ArticularyWordRecognition, all tuned LTC runs and the tuned Neural CDE
+runs with missing points, were made on the laptop CPU, with up to four
+jobs in parallel. All times are wall-clock times and are only comparable
+between runs on the same machine. The code, the
 tests and the results of every run (as CSV files) are available at
 \url{https://github.com/FazacasMihai/ts-research}.
 
@@ -154,8 +157,7 @@ the most accurate in the other three settings. CfC stopped early in every
 run (best epoch between 16 and 89), and LTC trained slowly and stayed far
 behind on Libras; this may point to unsuitable default settings rather
 than to a property of the models. These results motivated the equal
-hyperparameter search below. They remain the only results for the Neural
-CDE and LTC with missing points.
+hyperparameter search below.
 
 The Neural CDE was first solved with a single Runge--Kutta step per
 segment, so removing points also removed solver steps. With that solver
@@ -167,8 +169,8 @@ explains only a small part of the drop.
 \subsection{Hyperparameter search}
 
 The grid of Section~\ref{sec:neural} gives six settings per model and
-dataset. Of the 120 runs, 114 were completed; the six LTC runs on
-ArticularyWordRecognition were stopped because of their cost
+dataset, 120 runs in total. The six LTC runs on ArticularyWordRecognition
+were too slow for the GPU session and were run on the laptop CPU
 (Section~\ref{sec:cost}). Table~\ref{tab:tuning} shows the chosen settings
 and their validation accuracy.
 
@@ -188,13 +190,13 @@ GRU & 0.875 (0.003, 32) & 0.806 (0.01, 64) & 1.000 (0.003, 32) & 0.836 (0.01, 64
 LSTM & 1.000 (0.001, 64) & 0.722 (0.01, 64) & 1.000 (0.01, 32) & 0.855 (0.01, 32) \\
 CfC & 0.875 (0.001, 32) & 0.417 (0.001, 64) & 0.611 (0.001, 64) & 0.800 (0.01, 32) \\
 Neural CDE & 1.000 (0.003, 64) & 0.750 (0.003, 64) & 0.944 (0.001, 64) & 0.764 (0.003, 32) \\
-LTC & 1.000 (0.01, 32) & 0.333 (0.01, 32) & 0.250 (0.003, 32) & -- \\
+LTC & 1.000 (0.01, 32) & 0.333 (0.01, 32) & 0.250 (0.003, 32) & 0.673 (0.01, 64) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The default setting ($\eta = 10^{-3}$, $H = 64$) was chosen in only 4 of
-the 19 cases, so the search changes the comparison. LTC learned little on
+the 20 cases, so the search changes the comparison. LTC learned little on
 Libras and NATOPS: its best validation accuracy was 0.333 and 0.250,
 against a chance level of 0.067 and 0.167. The validation sets are
 small, so several settings often reach the same accuracy and the choice
@@ -203,12 +205,11 @@ validation series is worth 0.125.
 
 \subsection{Neural models: tuned}
 
-With the chosen settings, GRU, LSTM, CfC and the Neural CDE were run on
-clean data with seed 0, and GRU, LSTM and CfC also on the full grid with
-missing points (three seeds). LTC was left out, since its search was not
-complete. Table~\ref{tab:tuned} shows the results, with the depth-3
-signature from Table~\ref{tab:features} for comparison. Macro-F1 is again
-close to the accuracy (the means differ by at most 0.05).
+With the chosen settings, all five models were run on clean data with
+seed 0 and on the full grid with missing points (three seeds).
+Table~\ref{tab:tuned} shows the results, with the depth-3 signature from
+Table~\ref{tab:features} for comparison. Macro-F1 is again close to the
+accuracy (the means differ by at most 0.05).
 
 \begin{table}[ht]
 \centering
@@ -226,55 +227,71 @@ Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 GRU & 0.850 & \textbf{0.942} (0.014) & \textbf{0.892} (0.052) & \textbf{0.858} (0.038) \\
 LSTM & 0.800 & 0.867 (0.104) & 0.692 (0.225) & 0.842 (0.038) \\
 CfC & 0.725 & 0.708 (0.146) & 0.658 (0.080) & 0.608 (0.166) \\
-Neural CDE & \textbf{0.975} & -- & -- & -- \\
+Neural CDE & \textbf{0.975} & 0.858 (0.052) & 0.675 (0.090) & 0.500 (0.050) \\
+LTC & 0.675 & 0.642 (0.076) & 0.658 (0.208) & 0.558 (0.153) \\
 Signature $m=3$ & 0.900 & 0.858 (0.063) & 0.867 (0.029) & 0.758 (0.076) \\
 \midrule
 \multicolumn{5}{l}{\emph{Libras}} \\
-GRU & \textbf{0.772} & \textbf{0.687} (0.006) & \textbf{0.617} (0.059) & 0.446 (0.069) \\
-LSTM & 0.689 & 0.607 (0.047) & 0.585 (0.023) & \textbf{0.478} (0.050) \\
+GRU & \textbf{0.772} & 0.687 (0.006) & 0.617 (0.059) & 0.446 (0.069) \\
+LSTM & 0.689 & 0.607 (0.047) & 0.585 (0.023) & 0.478 (0.050) \\
 CfC & 0.461 & 0.389 (0.089) & 0.409 (0.056) & 0.426 (0.065) \\
-Neural CDE & 0.733 & -- & -- & -- \\
+Neural CDE & 0.733 & \textbf{0.728} (0.047) & \textbf{0.652} (0.068) & \textbf{0.556} (0.059) \\
+LTC & 0.311 & 0.293 (0.054) & 0.280 (0.045) & 0.257 (0.036) \\
 Signature $m=3$ & 0.700 & 0.689 (0.017) & 0.683 (0.025) & 0.620 (0.053) \\
 \midrule
 \multicolumn{5}{l}{\emph{NATOPS}} \\
 GRU & \textbf{0.922} & \textbf{0.915} (0.025) & \textbf{0.891} (0.012) & \textbf{0.850} (0.034) \\
 LSTM & 0.917 & 0.861 (0.047) & 0.861 (0.040) & 0.811 (0.048) \\
 CfC & 0.617 & 0.706 (0.054) & 0.746 (0.099) & 0.756 (0.043) \\
-Neural CDE & 0.900 & -- & -- & -- \\
+Neural CDE & 0.900 & 0.870 (0.031) & 0.802 (0.070) & 0.791 (0.014) \\
+LTC & 0.244 & 0.365 (0.094) & 0.381 (0.061) & 0.478 (0.068) \\
 Signature $m=3$ & 0.872 & 0.867 (0.015) & 0.859 (0.017) & 0.820 (0.040) \\
 \midrule
 \multicolumn{5}{l}{\emph{ArticularyWordRecognition}} \\
 GRU & \textbf{0.867} & \textbf{0.887} (0.015) & \textbf{0.888} (0.005) & \textbf{0.897} (0.029) \\
 LSTM & 0.840 & 0.798 (0.012) & 0.831 (0.042) & 0.879 (0.032) \\
 CfC & 0.633 & 0.671 (0.024) & 0.671 (0.032) & 0.707 (0.044) \\
-Neural CDE & 0.673 & -- & -- & -- \\
+Neural CDE & 0.673 & 0.601 (0.066) & 0.724 (0.047) & 0.651 (0.070) \\
+LTC & 0.723 & 0.710 (0.012) & 0.704 (0.010) & 0.708 (0.047) \\
 Signature $m=3$ & 0.980 & 0.979 (0.004) & 0.979 (0.004) & 0.984 (0.004) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Four observations stand out.
+Five observations stand out.
 \begin{enumerate}
 \item On the same test data as the first run ($p = 0$, seed 0), tuning
 helped most on Libras: the GRU went from 0.600 to 0.772 and the LSTM from
 0.572 to 0.689. The Neural CDE on BasicMotions went from 0.825 to 0.975.
-CfC did not improve on Libras (0.478 and 0.461), and the GRU and LSTM on
-BasicMotions lost one test series each (0.025).
+CfC did not improve on Libras (0.478 and 0.461), LTC hardly improved
+(0.261 to 0.311), and the GRU and LSTM on BasicMotions lost one test
+series each (0.025).
 \item On clean data the GRU is the best neural model on three datasets.
 The Neural CDE is the best on BasicMotions and close to the GRU on NATOPS
 and Libras, but far behind on ArticularyWordRecognition (0.673 against
 0.867), where several of its settings were unstable during the search
-(validation loss above 3). CfC is the weakest model on every dataset.
+(validation loss above 3). LTC is the weakest model on BasicMotions,
+Libras and NATOPS, and CfC the weakest on ArticularyWordRecognition.
 \item With missing points, the GRU with the time gap as input loses at
 most 0.072 (NATOPS, $p = 0.7$) on BasicMotions, NATOPS and
 ArticularyWordRecognition, but on
 Libras it falls from 0.772 to 0.446 at $p = 0.7$, where only 14 of the 45
 points are left. The depth-3 signature loses only 0.080 there and is the
 better method at $p = 0.5$ and $p = 0.7$.
+\item The Neural CDE is not consistently more robust than the GRU. On
+Libras it is the best network at every $p > 0$ and loses 0.177 by
+$p = 0.7$, about half of what the GRU loses, but it stays below the
+depth-3 signature. On the other datasets it loses more than the GRU: on
+NATOPS 0.109 against 0.072, and on BasicMotions it falls from 0.975 to
+0.500, the largest drop of any method (at $p = 0.7$ its best epoch is 34
+on average, so it stops early). On ArticularyWordRecognition its accuracy
+jumps between 0.601 and 0.724 without a clear trend.
 \item The accuracy of CfC rises when points are removed on NATOPS (0.617
-to 0.756) and ArticularyWordRecognition (0.633 to 0.707). Its settings
-were chosen on clean data, so this may mean that CfC has difficulty with
-the longer sequences rather than with the gaps; we have not tested this.
+to 0.756) and ArticularyWordRecognition (0.633 to 0.707), and so does
+that of LTC on NATOPS (0.244 to 0.478). Both models step through every
+observation with the ncps cells, and their settings were chosen on clean
+data, so this may mean that they have difficulty with the longer
+sequences rather than with the gaps; we have not tested this.
 \end{enumerate}
 The spread over seeds is large on BasicMotions (up to 0.225), where the
 validation set has only 8 series, and at most 0.099 on the other datasets.
@@ -315,12 +332,17 @@ LTC & 18\,512 & 800.5 & 2.23 \\
 \end{tabular}
 \end{table}
 
-The GPU runs show the same large differences. The 114 runs of the hyperparameter
-search took 3.4 hours in total; a run took on average 2\,s for the GRU and
-the LSTM, 68\,s for CfC, 204\,s for LTC (on the three smaller datasets) and
-291\,s for the Neural CDE. In the tuned run on clean
+The GPU runs show the same large differences. The 114 GPU runs of the
+hyperparameter search took 3.4 hours in total; a run took on average 2\,s
+for the GRU and the LSTM, 68\,s for CfC, 204\,s for LTC (on the three
+smaller datasets) and 291\,s for the Neural CDE. In the tuned run on clean
 ArticularyWordRecognition, the GRU trained in 1.4\,s and the Neural CDE in
-1\,032\,s. The GRU and LSTM use the fused recurrent layers of PyTorch,
+1\,032\,s. On the laptop CPU, the six LTC search runs on
+ArticularyWordRecognition took 24 hours together (from 1.9 to 11.7 hours
+each, with other jobs running at the same time), and the tuned runs with
+missing points took 4.1 hours for the Neural CDE (27 runs on the three
+smaller datasets and 9 on ArticularyWordRecognition) and 11.8 hours for
+LTC (40 runs). The GRU and LSTM use the fused recurrent layers of PyTorch,
 while CfC, LTC and the Neural CDE loop over the time steps in Python, with
 several small operations per step (six solver steps for LTC and four
 evaluations of $f_\theta$ for the Neural CDE).
@@ -333,13 +355,13 @@ neural model on three of the four datasets; the Neural CDE is the best on
 BasicMotions and close on two more, CfC is clearly behind, and LTC hardly
 learned on Libras and NATOPS.
 
-RQ2 is answered only in part. With missing points, the GRU with the time
-gap as input stays within 0.072 of its clean accuracy on three datasets
-and fails only on Libras; CfC shows no advantage. For the Neural CDE and
-LTC there is only the untuned first run, in which the Neural CDE lost more
-accuracy than the LSTM. We therefore found no evidence that the
-continuous-time models handle missing data better, but the evidence for
-the Neural CDE and LTC is weak.
+For RQ2, we found no evidence that the continuous-time models handle
+missing data better in general. With missing points, the GRU with the
+time gap as input stays within 0.072 of its clean accuracy on three
+datasets and fails only on Libras. The Neural CDE is the more robust
+network on Libras, but loses more than the GRU on BasicMotions and NATOPS.
+CfC and LTC show no advantage; where their accuracy rises with $p$, they
+start from a low clean accuracy.
 
 For RQ3, the depth-3 signature with logistic regression gets close to the
 networks and sometimes beats them. It is the best method of all on
@@ -359,9 +381,8 @@ observations when something changes. Finally, the depth-3 signature has
 more features than there are training series on three of the four
 datasets (16\,275 features for 180 series on NATOPS), which is workable
 only because the classifier is regularised. For the neural models, the
-clean results come from one seed, the settings were chosen on clean data
-with small validation sets, and the LTC search is incomplete.
-
-The next steps are the full grid with missing points for the Neural CDE
-and LTC, which needs a faster implementation, and a dataset with
-naturally irregular times.
+clean results come from one seed, and the settings were chosen on clean
+data with small validation sets. Section~\ref{sec:controls} examines two
+of the open points with control experiments, and
+Section~\ref{sec:codeforces} turns to data whose times are irregular by
+nature.
