@@ -56,6 +56,16 @@ over seeds, chosen settings, costs) from the CSV files:
 python -m experiments.make_tables          # add --latex for LaTeX rows
 ```
 
+`toy_example` prints the small worked example of the paper (two short series that
+differ only in their order, their signatures step by step, and what each model sees
+when points are removed) and runs the feature methods on an artificial early-bump /
+late-bump dataset, clean and with points removed (`results/toy_example.csv`, a few
+seconds):
+
+```bash
+python -m experiments.toy_example
+```
+
 `exp02_missing_data` removes 0/30/50/70% of the time points of every series and
 writes one row per run to `results/exp02_missing_features.csv`. Datasets are
 downloaded once into `data/uea/`. For a quick run:

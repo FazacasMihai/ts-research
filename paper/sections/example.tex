@@ -1,0 +1,195 @@
+\section{An artificial example}\label{sec:example}
+
+Before the real datasets, a small artificial example shows step by step
+what each method sees, and why the depth of the signature matters. All
+numbers in this section are computed by the code of the project
+(\texttt{experiments/toy\_example.py}) and are exact, since every value
+in the example is a fraction.
+
+\subsection{Two series that differ only in their order}
+
+Take two series with one channel, observed at the five times
+$0, \tfrac14, \tfrac12, \tfrac34, 1$:
+\[
+  A = (0, 2, 1, 0, 0), \qquad B = (0, 0, 1, 2, 0).
+\]
+$A$ rises early and $B$ late; otherwise they have the same values. Their
+summary statistics (Section~\ref{sec:features}) are therefore identical:
+mean $0.6$, standard deviation $0.8$, minimum $0$, maximum $2$ and total
+change $0$. No classifier on these five features can tell $A$ from $B$.
+
+\subsubsection*{Step 1: the path}
+With time as the first channel and the basepoint in front, $A$ becomes
+the path through the points
+\[
+  (0, 0),\ (0, 0),\ (\tfrac14, 2),\ (\tfrac12, 1),\ (\tfrac34, 0),\ (1, 0).
+\]
+The first segment (from the basepoint to the first observation) is zero
+here, because $A$ starts at the value $0$.
+
+\subsubsection*{Step 2: the signature, segment by segment}
+Each straight segment with increment $\delta$ has the signature
+$(\delta, \delta^{\otimes 2}/2, \delta^{\otimes 3}/6)$, and Chen's
+identity joins it to the signature of the path so far. At depth 2, with
+$a$ and $M$ the first two levels of the path so far, the update is
+\[
+  a \leftarrow a + \delta, \qquad
+  M \leftarrow M + \tfrac12\, \delta \otimes \delta + a \otimes \delta ,
+\]
+where $a$ on the right-hand side is the value before the update. After the
+segment to $(\tfrac14, 2)$ we have $a = (\tfrac14, 2)$ and
+$M = \delta \otimes \delta / 2$, so
+$M = \bigl(\begin{smallmatrix} 1/32 & 1/4 \\ 1/4 & 2 \end{smallmatrix}\bigr)$.
+The next segment has $\delta = (\tfrac14, -1)$, which gives
+\[
+  M = \begin{pmatrix} \tfrac{1}{32} & \tfrac14 \\ \tfrac14 & 2 \end{pmatrix}
+    + \begin{pmatrix} \tfrac{1}{32} & -\tfrac18 \\ -\tfrac18 & \tfrac12 \end{pmatrix}
+    + \begin{pmatrix} \tfrac{1}{16} & -\tfrac14 \\ \tfrac12 & -2 \end{pmatrix}
+    = \begin{pmatrix} \tfrac18 & -\tfrac18 \\ \tfrac58 & \tfrac12 \end{pmatrix}.
+\]
+Table~\ref{tab:example-steps} lists all steps. The final level 2 has a
+simple meaning: $S^{21} = \int_0^1 x(t)\,dt = \tfrac34$ is the area under
+the series, $S^{12} = -S^{21}$ because the series starts and ends at $0$,
+and $S^{11} = \tfrac12$ and $S^{22} = 0$ depend only on the total
+increments.
+
+\begin{table}[ht]
+\centering
+\caption{Signature of series $A$ up to depth 2, after each segment of its
+path (1 = time, 2 = value).}
+\label{tab:example-steps}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{ccccccc}
+\toprule
+Segment & $\delta$ & $(S^1, S^2)$ & $S^{11}$ & $S^{12}$ & $S^{21}$ & $S^{22}$ \\
+\midrule
+1 (basepoint) & $(0, 0)$ & $(0, 0)$ & $0$ & $0$ & $0$ & $0$ \\
+2 & $(\tfrac14, 2)$ & $(\tfrac14, 2)$ & $\tfrac{1}{32}$ & $\tfrac14$ & $\tfrac14$ & $2$ \\
+3 & $(\tfrac14, -1)$ & $(\tfrac12, 1)$ & $\tfrac18$ & $-\tfrac18$ & $\tfrac58$ & $\tfrac12$ \\
+4 & $(\tfrac14, -1)$ & $(\tfrac34, 0)$ & $\tfrac{9}{32}$ & $-\tfrac34$ & $\tfrac34$ & $0$ \\
+5 & $(\tfrac14, 0)$ & $(1, 0)$ & $\tfrac12$ & $-\tfrac34$ & $\tfrac34$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Step 3: depth 2 against depth 3}
+Table~\ref{tab:example-sig} compares the signatures of $A$ and $B$. Up to
+depth 2 they are equal: both series have the same total increments and
+the same area $\tfrac34$. Three terms of depth 3 differ. One of them is
+\[
+  S^{211} = \int_0^1 x(t)\,(1 - t)\,dt ,
+\]
+which is $\tfrac12$ for $A$ and $\tfrac14$ for $B$. Together with the
+area it gives the first moment $\int_0^1 t\,x(t)\,dt = S^{21} - S^{211}$,
+which is $\tfrac14$ for $A$ and $\tfrac12$ for $B$. So the centre of the
+area lies at $t = \tfrac13$ for $A$ and at $t = \tfrac23$ for $B$: depth 3
+knows \emph{when} the series is high, and depth 2 does not. This is the
+kind of information that separates gestures which go through the same
+positions in a different order, and it fits the gap between depth 2 and
+depth 3 on Libras (Table~\ref{tab:features}).
+
+\begin{table}[ht]
+\centering
+\caption{Signature terms of $A$, of $B$, and of $A$ with the points at
+$t = \tfrac12$ and $t = \tfrac34$ removed ($A'$). Terms that differ
+between $A$ and $B$ are marked with $*$.}
+\label{tab:example-sig}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lccc@{\qquad}lccc}
+\toprule
+Term & $A$ & $B$ & $A'$ & Term & $A$ & $B$ & $A'$ \\
+\midrule
+$S^{1}$ & $1$ & $1$ & $1$ & $S^{111}$ & $\tfrac16$ & $\tfrac16$ & $\tfrac16$ \\
+$S^{2}$ & $0$ & $0$ & $0$ & $S^{112}\,*$ & $-\tfrac14$ & $-\tfrac12$ & $-\tfrac{5}{12}$ \\
+$S^{11}$ & $\tfrac12$ & $\tfrac12$ & $\tfrac12$ & $S^{121}\,*$ & $-\tfrac14$ & $\tfrac14$ & $-\tfrac16$ \\
+$S^{12}$ & $-\tfrac34$ & $-\tfrac34$ & $-1$ & $S^{122}$ & $\tfrac12$ & $\tfrac12$ & $\tfrac23$ \\
+$S^{21}$ & $\tfrac34$ & $\tfrac34$ & $1$ & $S^{211}\,*$ & $\tfrac12$ & $\tfrac14$ & $\tfrac{7}{12}$ \\
+$S^{22}$ & $0$ & $0$ & $0$ & $S^{212}$ & $-1$ & $-1$ & $-\tfrac43$ \\
+& & & & $S^{221}$ & $\tfrac12$ & $\tfrac12$ & $\tfrac23$ \\
+& & & & $S^{222}$ & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Step 4: removing points}
+Now remove the points at $t = \tfrac12$ and $t = \tfrac34$ from $A$, as
+the missing-data model of Section~\ref{sec:missing} might do with
+$p = 0.4$. What is left is $A'$: the values $(0, 2, 0)$ at the times
+$(0, \tfrac14, 1)$. The signature needs no change: the path now goes in a
+straight line from $(\tfrac14, 2)$ to $(1, 0)$. That line lies above the
+original series, so the area grows from $\tfrac34$ to $1$, and most terms
+change (last column of Table~\ref{tab:example-sig}). The first moment
+becomes $S^{21} - S^{211} = 1 - \tfrac{7}{12} = \tfrac{5}{12}$, so the
+centre of the area moves from $t = \tfrac13$ to $t = \tfrac{5}{12}$, but
+it is still much earlier than that of $B$. The long gap distorts the
+shape, but does not hide that $A'$ rises early.
+
+The other methods see $A'$ as follows (before normalisation, with times
+counted in original steps):
+\begin{itemize}
+\item GRU and LSTM: the inputs $(x_i, \Delta t_i)$ are $(0, 0)$, $(2, 1)$
+and $(0, 3)$. The gap of 3 is only a number in the input; the network has
+to learn what it means.
+\item CfC: the same three values, with $\Delta t_i \in \{0, 1, 3\}$
+inside the gate $\sigma_i$, so a long gap moves the state further.
+\item LTC: six solver steps per segment, of length $\tfrac16$ for the
+first segment and $\tfrac12$ for the second; the first point, with gap 0,
+gets a gap of one step.
+\item Neural CDE: the path increments are $(1, 2)$ and $(3, -2)$; the
+first segment is solved with one Runge--Kutta step and the second with
+three steps of increment $(1, -\tfrac23)$, so the state is driven by the
+same straight line that the signature integrates.
+\item DMD: $A'$ is interpolated back to five points, $(0, 2, \tfrac43,
+\tfrac23, 0)$; on the real datasets these points then go into the delay
+matrices of Section~\ref{sec:features} (five points are too few for
+$q = 5$ delays, so DMD is not computed for this example).
+\end{itemize}
+Removal can also destroy the information completely: keeping the times
+$0, \tfrac12, 1$ (even removal of two points) turns both $A$ and $B$ into
+$(0, 1, 0)$, and no method can separate them any more.
+
+\subsection{The same effect on a small dataset}
+
+To check that the effect is not limited to two hand-picked series, we
+generated a small dataset of the same kind. Each series has $T = 50$
+points on $[0, 1]$ and one Gaussian bump,
+\[
+  x(t) = h \exp\!\Bigl(-\frac{(t - m)^2}{2 w^2}\Bigr) + \varepsilon(t),
+\]
+with height $h \sim U[1, 2]$, width $w \sim U[0.05, 0.10]$ and noise
+$\varepsilon(t) \sim N(0, 0.2^2)$, independent at every point. The centre
+is early, $m \sim U[0.15, 0.40]$, for class 0 and late,
+$m \sim U[0.60, 0.85]$, for class 1. There are 200 training and 200 test
+series with balanced classes. Points are removed at random as in
+Section~\ref{sec:missing}, and the feature methods are the same as on the
+real datasets, with the same logistic regression. Each of three seeds
+draws a new dataset and new gaps.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy on the artificial dataset (early or late bump):
+mean over three seeds, with the standard deviation in brackets.}
+\label{tab:example-data}
+\begin{tabular}{lcccc}
+\toprule
+Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
+\midrule
+Summary stats & 0.530 (0.028) & 0.528 (0.046) & 0.530 (0.031) & 0.617 (0.020) \\
+Signature $m=2$ & 0.522 (0.036) & 0.535 (0.028) & 0.548 (0.031) & 0.598 (0.043) \\
+Signature $m=3$ & \textbf{1.000} (0.000) & \textbf{1.000} (0.000) & \textbf{1.000} (0.000) & \textbf{0.990} (0.005) \\
+DMD & 0.558 (0.023) & 0.520 (0.033) & 0.535 (0.075) & 0.515 (0.061) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:example-data} confirms the example. The summary
+statistics and the depth-2 signature stay close to chance (0.5), while
+the depth-3 signature classifies every test series correctly and still
+reaches 0.990 with 70\% of the points removed. DMD is also close to
+chance: its growth rates and frequencies describe how the series
+oscillates, not when the bump occurs. The rise of the summary statistics
+at $p = 0.7$ comes from the total change $x_n - x_1$ alone (with this
+feature only, the accuracy is 0.58 to 0.65 over the three seeds): with
+many points removed, the first or last kept point sometimes falls on the
+bump, and then its value tells on which side the bump is.
