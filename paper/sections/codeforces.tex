@@ -108,13 +108,11 @@ GRU & \textbf{0.591} (0.037) & \textbf{0.587} (0.033) & \textbf{0.834} (0.012) &
 GRU without gaps & 0.586 (0.053) & 0.584 (0.053) & 0.828 (0.004) & 0.467 (0.016) \\
 LSTM & 0.587 (0.028) & 0.583 (0.028) & 0.831 (0.006) & 0.584 (0.025) \\
 CfC & 0.575 (0.025) & 0.568 (0.022) & 0.830 (0.012) & 0.570 (0.065) \\
-Neural CDE & -- & -- & -- & -- \\
+Neural CDE & 0.575 (0.009) & 0.572 (0.008) & 0.820 (0.012) & 0.503 (0.048) \\
 LTC & 0.579 (0.037) & 0.574 (0.036) & 0.819 (0.011) & 0.460 (0.011) \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\todo{Neural CDE row: runs in progress.}
 
 Three observations stand out.
 \begin{enumerate}
@@ -124,7 +122,10 @@ than the summary statistics; the GRU with gaps is better in every one of
 the five folds, by 0.11 to 0.17. This is the opposite of what we saw with
 points removed at random, where the gaps are noise rather than
 information. The LSTM (0.584) and CfC (0.570) also use the gaps, but do
-not beat the GRU, and CfC varies most between folds. LTC receives the
+not beat the GRU, and CfC varies most between folds. The Neural CDE,
+whose path contains the times, reaches 0.503, close to the depth-3
+signature (0.510), which describes the same kind of path; it is below
+the GRU in every fold, by 0.08 to 0.13. LTC receives the
 gaps too, but stays at the level of the majority class (0.460); in
 every fold its macro-F1 is between 0.451 and 0.475.
 \item The feature methods hardly beat the majority class on
@@ -147,9 +148,12 @@ per fold, while a training run takes on average 8\,s for the LSTM,
 three models took 4.3 hours of training in total. The Neural CDE and LTC
 need about 20\,s per epoch, against less than 1\,s for the other networks;
 an LTC run took on average 210\,s on \emph{rise} and 487\,s on
-\emph{active}, and its search alone 4.7 hours.
-For the Neural CDE this is because a long gap gets one solver step per
-week, and the histories span up to about 250 weeks.
+\emph{active}, and its search alone 4.7 hours. The Neural CDE is the
+most expensive model here: its search took 7.3 hours, and a run took on
+average 34 minutes on \emph{rise} and 2.4 hours on \emph{active}, with a
+large spread (from 4 minutes to 6.4 hours) because other jobs ran on the
+same machine at the same time. This is because a long gap gets one
+solver step per week, and the histories span up to about 250 weeks.
 
 Two limitations are specific to this experiment. Both tasks only include
 users who stayed for at least 20 (or 30) contests, about a fifth of all
