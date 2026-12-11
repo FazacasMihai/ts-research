@@ -1,0 +1,2 @@
+dataset,method,lr,hidden,seed,n_params,val_loss,val_accuracy,seconds,epochs,best_epoch,device
+CharacterTrajectories,LSTM,0.001,32,0,5524,0.6836626086318702,0.7508771929824561,145.0565764000021,267,217,cpu

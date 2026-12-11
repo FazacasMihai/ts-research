@@ -147,4 +147,18 @@ scores = nodt(d.x, d.t, d.lengths)
 alone = to_tensors(values[:1], times[:1], [0], time_scale=7)
 assert torch.allclose(nodt(alone.x, alone.t, alone.lengths)[0], scores[0], atol=1e-5)
 
+# Series of different lengths: prepare() gives back original steps, so with
+# nothing removed every gap is 1, whatever the length of the series.
+from experiments.exp03_neural import prepare
+rng = np.random.default_rng(0)
+X_var = [rng.normal(size=(2, n)) for n in (5, 9, 12, 7, 5, 9, 12, 7, 6, 10)]
+y_var = np.array([0, 1] * 5)
+fit, val, test = prepare(X_var, y_var, X_var[:4], y_var[:4], 0.0, 0)
+for part in (fit, val, test):
+    for ti, k in zip(part.t, part.lengths):
+        assert torch.allclose(torch.diff(ti[:k]), torch.ones(k - 1))
+# With points removed, the times stay whole original steps.
+fit, _, _ = prepare(X_var, y_var, X_var[:4], y_var[:4], 0.5, 0)
+assert torch.allclose(fit.t, fit.t.round(), atol=1e-4)
+
 print("neural-model checks passed")

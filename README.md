@@ -105,6 +105,30 @@ python -m experiments.exp03_neural --params results/tune_neural_best.json --remo
 
 `make_tables` prints both controls next to the random-removal results.
 
+## A larger dataset: CharacterTrajectories
+
+1,422 train / 1,436 test series, 3 channels, 20 classes, lengths 60 to 182 (the
+series have different lengths; times are kept in original steps for the networks and
+on one common scale for the signatures). Same protocol as the other datasets, but
+batch size 128 for every model. The cheap methods run on the laptop, the Neural CDE
+(and LTC if time is left) on a Kaggle GPU with
+`notebooks/kaggle_character_trajectories.ipynb` (it clones this repository, so push
+the code first; instructions are in the notebook).
+
+```bash
+python -m experiments.exp02_missing_data --datasets CharacterTrajectories --out results/exp02_ct.csv
+# one job per model (GRU, LSTM, CfC), side by side:
+python -m experiments.tune_neural --datasets CharacterTrajectories --models GRU --batch-size 128 --threads 4 --out results/ct_tune_gru.csv --best results/ct_tune_gru_best.json
+python -m experiments.exp03_neural --datasets CharacterTrajectories --models GRU --params results/ct_tune_gru_best.json --batch-size 128 --threads 4 --out results/ct_exp03_gru.csv
+```
+
+CPU time per epoch here (4 threads, batch 128): GRU 2.2 s, CfC 4.1 s, Neural CDE 10.4 s,
+LTC 46 s (hidden 32) to 128 s (hidden 64).
+
+`experiments/check_fit.py` trains one model for a fixed number of epochs and records
+train / validation / test accuracy after every epoch (does the model fit its own
+training data?); results in `results/check_fit_*.csv`.
+
 ## Codeforces data (experiment 3)
 
 `cf_download` samples new Codeforces users (rating 0 before a randomly chosen Div. 2/3/4

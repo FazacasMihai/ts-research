@@ -17,6 +17,7 @@ import csv
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import accuracy_score, f1_score
@@ -37,14 +38,20 @@ FIELDS = ["dataset", "missing_frac", "seed", "method", "lr", "hidden", "n_params
 
 
 def prepare(X_train, y_train, X_test, y_test, frac, seed, removal="random"):
-    """Remove points, normalise, and split off a validation set."""
-    time_scale = max(series_lengths(X_train) + series_lengths(X_test)) - 1
+    """Remove points, normalise, and split off a validation set.
+
+    drop_points scales the times of each series to [0, 1]; multiplying by the
+    series' own length - 1 gives back original steps (one step = 1), also when
+    the series have different lengths.
+    """
+    scale_train = np.array(series_lengths(X_train)) - 1
+    scale_test = np.array(series_lengths(X_test)) - 1
     v_train, t_train = drop_points(X_train, frac, seed=(seed, 0), removal=removal)
     v_test, t_test = drop_points(X_test, frac, seed=(seed, 1), removal=removal)
 
     norm = Normaliser().fit(v_train)
-    train = to_tensors(norm.transform(v_train), t_train, y_train, time_scale)
-    test = to_tensors(norm.transform(v_test), t_test, y_test, time_scale)
+    train = to_tensors(norm.transform(v_train), t_train, y_train, scale_train)
+    test = to_tensors(norm.transform(v_test), t_test, y_test, scale_test)
 
     idx_fit, idx_val = train_test_split(range(len(train)), test_size=0.2,
                                         stratify=y_train, random_state=seed)
@@ -66,6 +73,8 @@ def main():
     # Small datasets give only 1-2 updates per epoch, so allow many epochs.
     parser.add_argument("--epochs", type=int, default=500)
     parser.add_argument("--patience", type=int, default=50)
+    parser.add_argument("--batch-size", type=int, default=32,
+                        help="same for every model; larger only for big datasets on a GPU")
     parser.add_argument("--out", help="default results/exp03_neural.csv, or "
                         "results/control_even_neural.csv with --removal even")
     parser.add_argument("--threads", type=int,
@@ -119,7 +128,8 @@ def main():
                         set_seed(seed)
                         model = build_model(method, n_channels, n_classes, hidden).to(device)
                         info = train_model(model, fit, val, epochs=args.epochs,
-                                           patience=args.patience, lr=lr, seed=seed)
+                                           patience=args.patience, lr=lr, seed=seed,
+                                       batch_size=args.batch_size)
                         _, pred = evaluate(model, test)
                         y_true = test.y.cpu().numpy()
                         row = {"dataset": name, "missing_frac": frac, "seed": seed,

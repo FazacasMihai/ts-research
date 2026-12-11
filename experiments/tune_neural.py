@@ -53,6 +53,8 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
     parser.add_argument("--epochs", type=int, default=500)
     parser.add_argument("--patience", type=int, default=50)
+    parser.add_argument("--batch-size", type=int, default=32,
+                        help="same for every model; larger only for big datasets on a GPU")
     parser.add_argument("--out", default="results/tune_neural.csv")
     parser.add_argument("--best", default="results/tune_neural_best.json")
     parser.add_argument("--threads", type=int,
@@ -95,7 +97,8 @@ def main():
                     set_seed(seed)
                     model = build_model(method, n_channels, n_classes, hidden).to(device)
                     info = train_model(model, fit, val, epochs=args.epochs,
-                                       patience=args.patience, lr=lr, seed=seed)
+                                       patience=args.patience, lr=lr, seed=seed,
+                                       batch_size=args.batch_size)
                     _, pred = evaluate(model, val)
                     row = {"dataset": name, "method": method, "lr": lr, "hidden": hidden,
                            "seed": seed, "n_params": count_params(model),

@@ -31,8 +31,16 @@ FIELDS = ["dataset", "missing_frac", "seed", "method", "n_features",
           "accuracy", "macro_f1", "seconds"]
 
 
-def features(method, values, times, lengths):
-    """Feature matrix for one method. DMD first goes back to an even grid."""
+def features(method, values, times, lengths, span):
+    """Feature matrix for one method. DMD first goes back to an even grid.
+
+    drop_points scales the times of each series to [0, 1]. For the signature
+    they are put on one common scale, original step / span with span = longest
+    series - 1, so a shorter series also takes less time (no change when all
+    series have the same length).
+    """
+    if method in ("Signature depth 2", "Signature depth 3"):
+        times = [t * (n - 1) / span for t, n in zip(times, lengths)]
     if method == "Summary statistics":
         return extract(values, summary_stats)
     if method == "Signature depth 2":
@@ -92,8 +100,11 @@ def main():
                 seeds = args.seeds[:1] if frac == 0 else args.seeds
                 for seed in seeds:
                     # Different (but fixed) gaps for train and test.
-                    train = (*drop_points(X_train, frac, (seed, 0), args.removal), len_train)
-                    test = (*drop_points(X_test, frac, (seed, 1), args.removal), len_test)
+                    span = max(len_train + len_test) - 1
+                    train = (*drop_points(X_train, frac, (seed, 0), args.removal),
+                             len_train, span)
+                    test = (*drop_points(X_test, frac, (seed, 1), args.removal),
+                            len_test, span)
                     for method in args.methods:
                         row = {"dataset": name, "missing_frac": frac, "seed": seed,
                                "method": method,
