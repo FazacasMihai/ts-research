@@ -12,6 +12,7 @@ One CSV row per epoch in --out (default results/check_fit.csv); the summary
 at the end compares the kept epoch with the best training accuracy.
 
     python -m experiments.check_fit --dataset NATOPS --model CfC --epochs 300 --threads 4
+    python -m experiments.check_fit --model LTC --time-scale 0.1 --out results/check_fit_ltc_ts01.csv
 """
 import argparse
 import csv
@@ -28,9 +29,10 @@ from sklearn.preprocessing import LabelEncoder
 from experiments.exp03_neural import prepare
 from src.data import load_uea
 from src.models import build_model, count_params
+from src.prep import rescale_time
 from src.train import evaluate, set_seed
 
-FIELDS = ["dataset", "model", "lr", "hidden", "clip", "epoch", "train_loss", "train_acc",
+FIELDS = ["dataset", "model", "lr", "hidden", "clip", "time_scale", "epoch", "train_loss", "train_acc",
           "val_loss", "val_acc", "test_loss", "test_acc", "seconds"]
 
 
@@ -48,6 +50,9 @@ def main():
     p.add_argument("--lr", type=float, help="override the tuned learning rate")
     p.add_argument("--clip", type=float, default=0.0,
                    help="gradient-norm clipping (0 = none, as in the main runs)")
+    p.add_argument("--time-scale", type=float, default=1.0,
+                   help="multiply all times by this (1 = one original step is one time "
+                        "unit, as in the main runs; 0.1 = ten steps per unit)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="results/check_fit.csv")
     p.add_argument("--threads", type=int)
@@ -62,10 +67,13 @@ def main():
     labels = LabelEncoder().fit(y_train)
     y_train, y_test = labels.transform(y_train), labels.transform(y_test)
     fit, val, test = prepare(X_train, y_train, X_test, y_test, 0.0, args.seed)
+    fit, val, test = (rescale_time(d, args.time_scale) for d in (fit, val, test))
 
     set_seed(args.seed)
-    model = build_model(args.model, X_train[0].shape[0], len(labels.classes_), hidden)
+    model = build_model(args.model, X_train[0].shape[0], len(labels.classes_), hidden,
+                        time_scale=args.time_scale)
     print(f"{args.dataset} {args.model} lr={lr} hidden={hidden} clip={args.clip} "
+          f"time_scale={args.time_scale} "
           f"params={count_params(model)}  fit/val/test = {len(fit)}/{len(val)}/{len(test)}")
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.CrossEntropyLoss()
@@ -90,7 +98,7 @@ def main():
                     nn.utils.clip_grad_norm_(model.parameters(), args.clip)
                 opt.step()
             row = {"dataset": args.dataset, "model": args.model, "lr": lr, "hidden": hidden,
-                   "clip": args.clip, "epoch": epoch}
+                   "clip": args.clip, "time_scale": args.time_scale, "epoch": epoch}
             for name, data in (("train", fit), ("val", val), ("test", test)):
                 row[f"{name}_loss"], row[f"{name}_acc"] = accuracy(model, data)
             row["seconds"] = time.perf_counter() - start
@@ -104,6 +112,8 @@ def main():
     d = pd.read_csv(out)
     d = d[(d["dataset"] == args.dataset) & (d["model"] == args.model)
           & np.isclose(d["lr"], lr) & np.isclose(d["clip"], args.clip)]
+    if "time_scale" in d:
+        d = d[np.isclose(d["time_scale"], args.time_scale)]
     kept = d.loc[d.val_loss.idxmin()]
     print(f"\nkept epoch {int(kept.epoch)}: train acc {kept.train_acc:.3f}, "
           f"val acc {kept.val_acc:.3f}, test acc {kept.test_acc:.3f}")

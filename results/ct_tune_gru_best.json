@@ -1,0 +1,8 @@
+{
+  "CharacterTrajectories": {
+    "GRU": {
+      "lr": 0.01,
+      "hidden": 32
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "CharacterTrajectories": {
+    "LSTM": {
+      "lr": 0.01,
+      "hidden": 64
+    }
+  }
+}

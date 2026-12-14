@@ -129,6 +129,23 @@ LTC 46 s (hidden 32) to 128 s (hidden 64).
 train / validation / test accuracy after every epoch (does the model fit its own
 training data?); results in `results/check_fit_*.csv`.
 
+## The time unit (LTC)
+
+By default one original time step is one model time unit. `--time-scale` (exp03,
+check_fit) and `--time-scales` (tune_neural) change this: 0.1 means ten steps per
+unit. GRU/LSTM only see the gaps as an input number, but the LTC state decays with
+elapsed time, so with long series and unit 1 it forgets the start of the series
+(clean NATOPS: test 0.244 at unit 1, 0.911 at unit 0.02). LTC's gap clamp follows
+the unit. Tuning with the unit as a third setting, on top of the old unit-1 runs:
+
+```
+python -m experiments.tune_neural --datasets NATOPS --models LTC --time-scales 0.1 0.02 --out results/tune_ltc_time.csv --best results/tune_ltc_time_best.json
+python -m experiments.exp03_neural --datasets NATOPS --models LTC --params results/tune_ltc_time_best.json --out results/exp03_ltc_time.csv
+```
+
+`results/tune_ltc_time.csv` holds the unit-1 LTC rows from `tune_neural.csv` plus the
+new runs (BasicMotions, Libras, NATOPS); `results/exp03_ltc_time.csv` the test runs.
+
 ## Codeforces data (experiment 3)
 
 `cf_download` samples new Codeforces users (rating 0 before a randomly chosen Div. 2/3/4

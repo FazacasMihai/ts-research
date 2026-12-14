@@ -27,13 +27,13 @@ from sklearn.preprocessing import LabelEncoder
 from src.data import load_uea
 from src.missing import drop_points, series_lengths
 from src.models import CONTROL_MODELS, MODELS, TUNED_AS, build_model, count_params
-from src.prep import Normaliser, to_tensors
+from src.prep import Normaliser, rescale_time, to_tensors
 from src.train import evaluate, set_seed, train_model
 
 DATASETS = ["BasicMotions", "Libras", "NATOPS", "ArticularyWordRecognition"]
 FRACS = [0.0, 0.3, 0.5, 0.7]
 SEEDS = [0, 1, 2]
-FIELDS = ["dataset", "missing_frac", "seed", "method", "lr", "hidden", "n_params",
+FIELDS = ["dataset", "missing_frac", "seed", "method", "lr", "hidden", "time_scale", "n_params",
           "accuracy", "macro_f1", "seconds", "epochs", "best_epoch", "device"]
 
 
@@ -69,7 +69,10 @@ def main():
                         help="'even' keeps evenly spaced points (control experiment)")
     parser.add_argument("--hidden", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--params", help="JSON from tune_neural (overrides --hidden, --lr)")
+    parser.add_argument("--time-scale", type=float, default=1.0,
+                        help="time unit: 1 = one original step per unit, 0.1 = ten steps")
+    parser.add_argument("--params", help="JSON from tune_neural (overrides --hidden, --lr, "
+                        "--time-scale)")
     # Small datasets give only 1-2 updates per epoch, so allow many epochs.
     parser.add_argument("--epochs", type=int, default=500)
     parser.add_argument("--patience", type=int, default=50)
@@ -90,14 +93,15 @@ def main():
                             else "results/control_even_neural.csv"))
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    done = set()
+    done, fields = set(), FIELDS
     if out.exists() and out.stat().st_size > 0:
         old = pd.read_csv(out)
         done = set(zip(old.dataset, old.missing_frac, old.seed, old.method))
+        fields = list(old.columns)  # keep the file's own columns (older files: no time_scale)
         print(f"{len(done)} runs already in {out}, skipping them")
 
     with out.open("a", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         if not done:
             writer.writeheader()
 
@@ -125,16 +129,19 @@ def main():
                             print(f"  no tuned settings for {name} {method}, using defaults")
                         lr = chosen.get("lr", args.lr)
                         hidden = chosen.get("hidden", args.hidden)
+                        ts = chosen.get("time_scale", args.time_scale)
+                        fit_s, val_s, test_s = (rescale_time(d, ts) for d in (fit, val, test))
                         set_seed(seed)
-                        model = build_model(method, n_channels, n_classes, hidden).to(device)
-                        info = train_model(model, fit, val, epochs=args.epochs,
+                        model = build_model(method, n_channels, n_classes, hidden,
+                                            time_scale=ts).to(device)
+                        info = train_model(model, fit_s, val_s, epochs=args.epochs,
                                            patience=args.patience, lr=lr, seed=seed,
-                                       batch_size=args.batch_size)
-                        _, pred = evaluate(model, test)
+                                           batch_size=args.batch_size)
+                        _, pred = evaluate(model, test_s)
                         y_true = test.y.cpu().numpy()
                         row = {"dataset": name, "missing_frac": frac, "seed": seed,
                                "method": method, "lr": lr, "hidden": hidden,
-                               "n_params": count_params(model),
+                               "time_scale": ts, "n_params": count_params(model),
                                "accuracy": accuracy_score(y_true, pred),
                                "macro_f1": f1_score(y_true, pred, average="macro"),
                                "seconds": info["seconds"], "epochs": info["epochs"],

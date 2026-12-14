@@ -61,6 +61,13 @@ def to_tensors(values, times, y, time_scale):
                       torch.from_numpy(lengths), torch.as_tensor(y, dtype=torch.long))
 
 
+def rescale_time(data, factor):
+    """Multiply all times by factor (the time unit: 0.1 = ten original steps per unit)."""
+    if factor == 1:
+        return data
+    return SeriesData(data.x, data.t * factor, data.lengths, data.y)
+
+
 def time_gaps(t):
     """Time since the previous point (for the first point: since t = 0)."""
     return torch.diff(t, dim=1, prepend=torch.zeros_like(t[:, :1]))

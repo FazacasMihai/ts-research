@@ -161,4 +161,13 @@ for part in (fit, val, test):
 fit, _, _ = prepare(X_var, y_var, X_var[:4], y_var[:4], 0.5, 0)
 assert torch.allclose(fit.t, fit.t.round(), atol=1e-4)
 
+# Time unit: rescale_time multiplies the times (and so every gap); LTC's gap
+# clamp follows the unit, so it still only changes the first point.
+from src.prep import rescale_time
+assert rescale_time(fit, 1.0) is fit
+fit_s = rescale_time(fit, 0.1)
+assert torch.allclose(fit_s.t, fit.t * 0.1) and fit_s.x is fit.x
+assert build_model("LTC", 3, 2, hidden=16, time_scale=0.1).min_gap == 0.1
+assert build_model("LTC", 3, 2, hidden=16).min_gap == 1.0
+
 print("neural-model checks passed")
