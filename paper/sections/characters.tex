@@ -1,0 +1,126 @@
+\section{A larger dataset: CharacterTrajectories}\label{sec:ct}
+
+The four datasets of the case study are small: at most 300 training
+series, of which a fifth is kept for validation, so a test accuracy is
+based on a few hundred series at most and a validation loss on a few
+dozen. This section repeats the case study on a larger dataset of the UEA
+archive \cite{bagnall2018uea}, CharacterTrajectories, which is also the
+dataset on which Kidger et al.\ \cite{kidger2020ncde} tested the Neural
+CDE with missing points (Section~\ref{sec:related}).
+
+\subsection{Data and protocol}
+
+CharacterTrajectories contains pen-tip trajectories of single handwritten
+characters, with $c = 3$ channels and $K = 20$ classes. The official
+split has 1\,422 training and 1\,436 test series, about five times more
+than ArticularyWordRecognition. Unlike the other four datasets, the series
+have different lengths, from 60 to 182 points (median 122), so this is
+also a test of how the methods handle unequal lengths. The signature has
+20 features at depth 2 and 84 at depth 3.
+
+The protocol is that of Section~\ref{sec:design}, with the same removal
+fractions, seeds and gaps. Three details change because of the unequal
+lengths and the size.
+\begin{itemize}
+\item One time unit is still one original step of the series. A shorter
+series therefore covers a shorter time span, both in the time channel of
+the signature and in the times given to the networks. The networks see
+the shorter series padded by repeating their last point, as in
+Section~\ref{sec:neural}.
+\item The networks are trained with batches of 128 series instead of 32,
+the same for every model, which keeps the number of updates per epoch
+close to that of the smaller datasets.
+\item The hyperparameter search uses the same grid of $H$ and $\eta$ on
+clean data and the validation part only (285 series).
+\end{itemize}
+The feature methods and the GRU, LSTM and CfC were run on the laptop CPU
+of Section~\ref{sec:setup}; the Neural CDE and LTC, which are about five
+and twenty times slower per epoch on the CPU, were run on a GPU on
+Kaggle.
+
+\subsection{Results}
+
+Table~\ref{tab:ct} shows the test accuracy. The search chose
+$\eta = 0.01$, $H = 32$ for the GRU; $\eta = 0.01$, $H = 64$ for the
+LSTM; $\eta = 0.001$, $H = 64$ for CfC; and $\eta = 0.003$, $H = 32$ for
+the Neural CDE and LTC. The best validation accuracy in the search was
+0.98--0.99 for the GRU, LSTM and Neural CDE, but only 0.49 for CfC and
+0.46 for LTC.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{CharacterTrajectories: test accuracy. $p = 0$: one run (seed 0).
+$p > 0$: mean over three seeds, with the standard deviation in brackets.
+The best value of each column is in bold.}
+\label{tab:ct}
+\begin{tabular}{lcccc}
+\toprule
+Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
+\midrule
+Summary stats & 0.941 & 0.925 (0.003) & 0.910 (0.004) & 0.878 (0.008) \\
+Signature $m=2$ & 0.946 & 0.944 (0.000) & 0.944 (0.001) & 0.933 (0.004) \\
+Signature $m=3$ & \textbf{0.990} & \textbf{0.985} (0.001) & \textbf{0.983} (0.002) & \textbf{0.977} (0.002) \\
+DMD & 0.499 & 0.479 (0.007) & 0.466 (0.005) & 0.434 (0.002) \\
+\midrule
+GRU & 0.978 & 0.951 (0.004) & 0.956 (0.007) & 0.942 (0.006) \\
+LSTM & 0.964 & 0.964 (0.001) & 0.950 (0.016) & 0.954 (0.013) \\
+CfC & 0.511 & 0.487 (0.057) & 0.499 (0.049) & 0.705 (0.020) \\
+Neural CDE & 0.967 & 0.903 (0.067) & 0.912 (0.081) & 0.894 (0.072) \\
+LTC & 0.474 & 0.437 (0.008) & 0.430 (0.025) & 0.451 (0.049) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four observations stand out.
+\begin{enumerate}
+\item The depth-3 signature with logistic regression is the best method
+in every column, and it loses only 0.013 from clean data to 70\% of the
+points removed. Its lead does not come from the larger training set
+alone: fitted on the same 80\% of the training set as the networks, it
+reaches 0.983, 0.982, 0.983 and 0.973. Depth 3 also adds clearly to
+depth 2 (0.990 against 0.946), as on Libras, the other dataset of hand
+trajectories. As in the artificial example of
+Section~\ref{sec:example}, the third level tells \emph{when} along the
+path a movement happens, which the first two levels do not fully
+capture.
+\item The GRU and LSTM stay between 0.94 and 0.98 for every $p$. They do
+not reach the signature, but they lose little when points are removed
+(the GRU 0.036, the LSTM 0.010 at $p = 0.7$).
+\item The Neural CDE is close to the GRU on clean data (0.967 against
+0.978), but not more robust. With missing points its mean is 0.89 to 0.91,
+with a large spread: seeds 0 and 2 give 0.91 to 0.97, while seed 1 gives
+0.82 to 0.83 at every $p$. For comparison, Kidger et al.\
+\cite{kidger2020ncde} report 0.987, 0.988 and 0.986 for the Neural CDE at
+$p = 0.3, 0.5, 0.7$, and 0.936, 0.913 and 0.904 for a GRU with the gap as
+input. Our Neural CDE is thus lower than theirs, and our GRU higher, so
+their ranking is reversed here. Their split, architecture and training
+settings differ from ours, so the numbers can only be compared roughly;
+but the result agrees with the case study, where the Neural CDE was more
+robust than the GRU only on Libras.
+\item CfC and LTC fail on this dataset: about 0.5 or less on clean data, and
+their best validation accuracy in the search was below 0.5. As on NATOPS,
+CfC becomes \emph{better} when most points are removed (0.705 at
+$p = 0.7$, for all three seeds). The series are long (median 122 steps),
+and both models were run with one time unit per original step. A first
+check on NATOPS shows that for LTC this choice matters a great deal: with
+the times divided by 50, its clean test accuracy rose from 0.244 to 0.911.
+The LTC and CfC results here should therefore be read as results for
+this time unit, not for the models in general.
+% TODO: point to the section on the time unit once it is written.
+\end{enumerate}
+
+\subsection{Cost}
+
+A feature method takes at most 20\,s per run (the depth-3 signature on
+clean data) and the summary statistics less than half a second. On the
+laptop CPU, a training run took on average 156\,s for the GRU, 101\,s for
+the LSTM and 98\,s for CfC, and the search for these three models 2.4
+hours. On the Kaggle GPU, a run of the Neural CDE took on average
+18 minutes and one of LTC 19 minutes; their searches took 1.5 and 2.7
+hours. So even on a GPU the Neural CDE needs about seven times longer
+than the GRU on the CPU, and at least 50 times longer than the depth-3
+signature, which is also more accurate. Three runs (one LSTM run at
+$p = 0.3$ and one search run each of the GRU and CfC) were interrupted
+when the laptop went to sleep and are left out of these times; their
+results are not affected.
