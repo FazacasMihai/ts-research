@@ -1,0 +1,23 @@
+{
+  "BasicMotions": {
+    "LTC": {
+      "lr": 0.01,
+      "hidden": 32,
+      "time_scale": 0.02
+    }
+  },
+  "Libras": {
+    "LTC": {
+      "lr": 0.001,
+      "hidden": 32,
+      "time_scale": 0.02
+    }
+  },
+  "NATOPS": {
+    "LTC": {
+      "lr": 0.01,
+      "hidden": 64,
+      "time_scale": 0.02
+    }
+  }
+}

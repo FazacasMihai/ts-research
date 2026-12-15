@@ -29,16 +29,98 @@ steps become uneven?
 to these networks, and how much cheaper are they?
 \end{itemize}
 
-To answer them, we use four public datasets of the UEA archive
-\cite{bagnall2018uea} and remove 30, 50 or 70\% of the points of every
-series at random, following the protocol of Kidger et al.\
-\cite{kidger2020ncde}, with the same gaps for every method. All methods
-are measured by accuracy, macro-F1, training time and model size. This
-report describes the setup and the results: the full experiment for the
-feature methods, an equal hyperparameter search for the neural models,
-and a test run of the tuned models, on clean data for four of them and
-with missing points for the GRU, LSTM and CfC.
-Section~\ref{sec:related} reviews related work and the published results
-on these datasets, Section~\ref{sec:model} gives the mathematical model of
-the data, the methods and the experiments, and Section~\ref{sec:case}
-presents the case study.
+\subsection*{Approach}
+We classify whole series and compare ten methods: the five networks
+above, a GRU without the time gaps as a control, and logistic regression
+on summary statistics, on signatures of depth 2 and 3, and on DMD
+features. Every network gets the same small hyperparameter search on a
+validation split, and every method sees exactly the same series and the
+same removed points. The comparison is made at three levels.
+\begin{enumerate}
+\item A small artificial example (Section~\ref{sec:example}) shows step by
+step what each method sees, and why the signature needs depth 3 to tell
+an early rise from a late one.
+\item Five public datasets of the UEA archive \cite{bagnall2018uea}, from
+which we remove 30, 50 or 70\% of the points of every series at random,
+following the protocol of Kidger et al.\ \cite{kidger2020ncde}
+(Sections~\ref{sec:case} and~\ref{sec:ct}). Five control experiments
+(Section~\ref{sec:controls}) then check how the results arise: removal of
+evenly spaced points instead of random ones, the GRU without the gaps,
+whether the networks fit their training data, whether they learn an easy
+task, and the feature methods trained on the same data as the networks.
+\item The rating histories of newcomers on the competitive programming
+platform Codeforces (1\,000 users for one task, 1\,528 for the other),
+collected through its public API, where the times between contests are irregular by nature and may
+carry information themselves (Section~\ref{sec:codeforces}).
+\end{enumerate}
+All methods are measured by accuracy, macro-F1, training time and model
+size.
+
+\subsection*{Main findings}
+On clean data the continuous-time networks are not better than the GRU,
+which is the best network on three of the four datasets of the case study.
+With randomly removed points they are not more robust in general: the GRU
+with the gap as an extra input loses at most 0.072 on three datasets, and
+the Neural CDE is more robust only on Libras. The depth-3 signature with
+logistic regression is the most accurate method on the two larger
+datasets (0.980 on ArticularyWordRecognition and 0.990 on
+CharacterTrajectories), loses little when points are removed, and is
+far cheaper: 0.17\,s on BasicMotions, against 6\,s of training for the GRU
+and 82\,s for the Neural CDE. The
+controls explain part of this. When points are removed completely at
+random, the gaps carry no information about the class, and the GRU
+without the gaps is just as good; the signature suffers from the long
+gaps that random removal creates, not from having fewer points. On the
+Codeforces data the picture changes: for predicting whether a user stays
+active, the GRU with the gaps reaches a macro-F1 of 0.615 against 0.467
+without them, and every feature method stays at most 0.510. Finally, LTC
+and CfC are hard to train on our datasets, and for LTC the reason is a
+setting that is usually left implicit: the length of one unit of time.
+With the times of NATOPS divided by 50, the test accuracy of LTC rises from
+0.244 to 0.911 (Section~\ref{sec:fit}).
+% TODO: point to the section on the time unit once it is written.
+
+\subsection*{Contributions}
+\begin{itemize}
+\item A comparison of three continuous-time networks, two recurrent
+networks and three families of mathematical features under one protocol,
+with the same data, the same removed points and the same search for every
+network, measured both by accuracy and by cost.
+\item Five control experiments that separate the effects of fewer points
+and of uneven gaps, and that check whether a weak result comes from the
+model or from its training.
+\item A new, naturally irregular classification dataset built from
+Codeforces rating histories, with two tasks fixed before any model was
+run, and the observation that the time gaps matter there but not under
+random removal.
+\item The finding that the time unit is a hidden hyperparameter of
+continuous-time networks that can decide whether LTC learns at all.
+\item An artificial example, computed exactly, that shows the information
+added by the third level of the signature.
+\end{itemize}
+
+\subsection*{Originality}
+The works we build on study these methods separately. Kidger et al.\
+\cite{kidger2020ncde} compare the Neural CDE with recurrent and ODE-based
+networks under random removal, but on one dataset
+(CharacterTrajectories) and without CfC, LTC or
+feature methods; Hasani et al.\ \cite{hasani2021ltc, hasani2022cfc}
+compare LTC and CfC with other networks; Morrill et al.\
+\cite{morrill2020generalised} compare the variants of the signature
+method with each other. Here
+both families are compared on the same missing points, together with the
+cost of each method. In addition, the control experiments test the
+explanations instead of assuming them, which changes two conclusions one
+might draw from the main tables: the robustness of the GRU does not come
+from the time gaps, and the poor results of LTC come from the time unit
+rather than from the model itself. The Codeforces tasks add data in which
+the timing is part of the behaviour, which random removal cannot produce.
+
+\subsection*{Outline}
+Section~\ref{sec:related} reviews the related work and the published results
+on these datasets. Section~\ref{sec:model} gives the mathematical model of
+the data, the methods and the experiments, and Section~\ref{sec:example}
+works through the artificial example. Section~\ref{sec:case} presents the
+case study on four UEA datasets, Section~\ref{sec:controls} the control
+experiments, Section~\ref{sec:ct} a larger dataset, and
+Section~\ref{sec:codeforces} the Codeforces data.
