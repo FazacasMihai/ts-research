@@ -56,7 +56,10 @@ increments.
 \begin{table}[ht]
 \centering
 \caption{Signature of series $A$ up to depth 2, after each segment of its
-path (1 = time, 2 = value).}
+path. Index 1 is the time channel and index 2 the value channel.
+$\delta$: change of (time, value) along the segment. $(S^1, S^2)$: level 1
+of the signature of the path so far (its total change). $S^{ij}$: level 2,
+the matrix $M$ of the text.}
 \label{tab:example-steps}
 \renewcommand{\arraystretch}{1.35}
 \begin{tabular}{ccccccc}
@@ -168,17 +171,20 @@ draws a new dataset and new gaps.
 \begin{table}[ht]
 \centering
 \small
-\caption{Test accuracy on the artificial dataset (early or late bump):
-mean over three seeds, with the standard deviation in brackets.}
+\caption{Test accuracy on the artificial dataset (early or late bump),
+with a fraction $p$ of the points removed: mean $\pm$ standard deviation
+over three seeds, each with a newly generated dataset and its own removed
+points. The best value of
+each column is in bold.}
 \label{tab:example-data}
 \begin{tabular}{lcccc}
 \toprule
 Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 \midrule
-Summary stats & 0.530 (0.028) & 0.528 (0.046) & 0.530 (0.031) & 0.617 (0.020) \\
-Signature $m=2$ & 0.522 (0.036) & 0.535 (0.028) & 0.548 (0.031) & 0.598 (0.043) \\
-Signature $m=3$ & \textbf{1.000} (0.000) & \textbf{1.000} (0.000) & \textbf{1.000} (0.000) & \textbf{0.990} (0.005) \\
-DMD & 0.558 (0.023) & 0.520 (0.033) & 0.535 (0.075) & 0.515 (0.061) \\
+Summary stats & 0.530\sd{0.028} & 0.528\sd{0.046} & 0.530\sd{0.031} & 0.617\sd{0.020} \\
+Signature depth 2 & 0.522\sd{0.036} & 0.535\sd{0.028} & 0.548\sd{0.031} & 0.598\sd{0.043} \\
+Signature depth 3 & \textbf{1.000}\sd{0.000} & \textbf{1.000}\sd{0.000} & \textbf{1.000}\sd{0.000} & \textbf{0.990}\sd{0.005} \\
+DMD & 0.558\sd{0.023} & 0.520\sd{0.033} & 0.535\sd{0.075} & 0.515\sd{0.061} \\
 \bottomrule
 \end{tabular}
 \end{table}

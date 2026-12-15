@@ -3,9 +3,13 @@
 Removing points at random changes two things at once: the series become
 shorter, and their time steps become uneven, with some long gaps. The case
 study cannot tell which of the two causes a drop in accuracy, nor why the
-GRU, which only receives the gaps as an extra input, is so robust. Two
-control experiments separate these effects. Both use the datasets, seeds
-and settings of Section~\ref{sec:case}.
+GRU, which only receives the gaps as an extra input, is so robust. The
+first two control experiments separate these effects. The other three
+check the comparison itself: whether the networks are trained well enough
+(Sections~\ref{sec:fit} and~\ref{sec:toy-networks}), and whether the
+feature methods gain from using more training data than the networks
+(Section~\ref{sec:split80}). All use the datasets, seeds and settings of
+Section~\ref{sec:case} unless stated otherwise.
 
 \subsection{Random against even removal}
 
@@ -22,9 +26,11 @@ methods.
 \begin{table}[ht]
 \centering
 \small
-\caption{Test accuracy of the feature methods with random removal (mean
-over three seeds, Table~\ref{tab:features}) and with even removal of the
-same number of points (one run).}
+\caption{Test accuracy of the feature methods when a fraction $p$ of the
+points is removed. \emph{random}: points removed at random, mean over
+three seeds (from Table~\ref{tab:features}, where the standard deviations
+are given). \emph{even}: the same number of points removed so that the
+kept points are evenly spaced; one run, since nothing is random.}
 \label{tab:even}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccccc}
@@ -35,26 +41,26 @@ Method & random & even & random & even & random & even \\
 \midrule
 \multicolumn{7}{l}{\emph{BasicMotions}} \\
 Summary stats & 1.000 & 1.000 & 0.975 & 1.000 & 0.958 & 0.950 \\
-Signature $m=2$ & 0.883 & 0.950 & 0.833 & 0.875 & 0.800 & 0.800 \\
-Signature $m=3$ & 0.858 & 0.925 & 0.867 & 0.875 & 0.758 & 0.775 \\
+Signature depth 2 & 0.883 & 0.950 & 0.833 & 0.875 & 0.800 & 0.800 \\
+Signature depth 3 & 0.858 & 0.925 & 0.867 & 0.875 & 0.758 & 0.775 \\
 DMD & 0.700 & 0.775 & 0.683 & 0.700 & 0.583 & 0.825 \\
 \midrule
 \multicolumn{7}{l}{\emph{Libras}} \\
 Summary stats & 0.669 & 0.694 & 0.680 & 0.694 & 0.639 & 0.706 \\
-Signature $m=2$ & 0.407 & 0.472 & 0.435 & 0.472 & 0.389 & 0.478 \\
-Signature $m=3$ & 0.689 & 0.700 & 0.683 & 0.700 & 0.620 & 0.711 \\
+Signature depth 2 & 0.407 & 0.472 & 0.435 & 0.472 & 0.389 & 0.478 \\
+Signature depth 3 & 0.689 & 0.700 & 0.683 & 0.700 & 0.620 & 0.711 \\
 DMD & 0.420 & 0.444 & 0.424 & 0.406 & 0.380 & 0.394 \\
 \midrule
 \multicolumn{7}{l}{\emph{NATOPS}} \\
 Summary stats & 0.813 & 0.856 & 0.841 & 0.839 & 0.794 & 0.828 \\
-Signature $m=2$ & 0.831 & 0.839 & 0.843 & 0.850 & 0.819 & 0.828 \\
-Signature $m=3$ & 0.867 & 0.872 & 0.859 & 0.883 & 0.820 & 0.844 \\
+Signature depth 2 & 0.831 & 0.839 & 0.843 & 0.850 & 0.819 & 0.828 \\
+Signature depth 3 & 0.867 & 0.872 & 0.859 & 0.883 & 0.820 & 0.844 \\
 DMD & 0.333 & 0.344 & 0.315 & 0.333 & 0.265 & 0.283 \\
 \midrule
 \multicolumn{7}{l}{\emph{ArticularyWordRecognition}} \\
 Summary stats & 0.904 & 0.903 & 0.897 & 0.943 & 0.897 & 0.937 \\
-Signature $m=2$ & 0.942 & 0.943 & 0.940 & 0.943 & 0.934 & 0.937 \\
-Signature $m=3$ & 0.979 & 0.980 & 0.979 & 0.983 & 0.984 & 0.983 \\
+Signature depth 2 & 0.942 & 0.943 & 0.940 & 0.943 & 0.934 & 0.937 \\
+Signature depth 3 & 0.979 & 0.980 & 0.979 & 0.983 & 0.984 & 0.983 \\
 DMD & 0.196 & 0.180 & 0.194 & 0.173 & 0.176 & 0.153 \\
 \bottomrule
 \end{tabular}
@@ -89,22 +95,25 @@ but not when they were observed. Table~\ref{tab:nodt} compares the two.
 \centering
 \small
 \caption{Test accuracy of the GRU with and without the gap channel, with
-the settings chosen for the GRU. $p = 0$: one run; $p > 0$: mean over
-three seeds. The GRU with gaps ran on a GPU, the GRU without gaps on the
-laptop CPU.}
+the settings chosen for the GRU. \emph{with gaps}: the GRU of
+Table~\ref{tab:tuned}, which receives the gap $\Delta t_i$ as an extra
+input; \emph{without}: the same GRU without it. $p$ is the fraction of
+points removed. $p = 0$: one run. $p > 0$: mean $\pm$ standard deviation
+over three seeds. The GRU with gaps ran on a GPU, the GRU without gaps on
+the laptop CPU.}
 \label{tab:nodt}
 \begin{tabular}{llcccc}
 \toprule
 Dataset & GRU & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 \midrule
-BasicMotions & with gaps & 0.850 & 0.942 & 0.892 & 0.858 \\
-& without & 0.975 & 0.908 & 0.900 & 0.842 \\
-Libras & with gaps & 0.772 & 0.687 & 0.617 & 0.446 \\
-& without & 0.678 & 0.678 & 0.578 & 0.598 \\
-NATOPS & with gaps & 0.922 & 0.915 & 0.891 & 0.850 \\
-& without & 0.911 & 0.904 & 0.913 & 0.874 \\
-ArticularyWR & with gaps & 0.867 & 0.887 & 0.888 & 0.897 \\
-& without & 0.843 & 0.894 & 0.888 & 0.904 \\
+BasicMotions & with gaps & 0.850 & 0.942\sd{0.014} & 0.892\sd{0.052} & 0.858\sd{0.038} \\
+& without & 0.975 & 0.908\sd{0.038} & 0.900\sd{0.109} & 0.842\sd{0.113} \\
+Libras & with gaps & 0.772 & 0.687\sd{0.006} & 0.617\sd{0.059} & 0.446\sd{0.069} \\
+& without & 0.678 & 0.678\sd{0.015} & 0.578\sd{0.020} & 0.598\sd{0.056} \\
+NATOPS & with gaps & 0.922 & 0.915\sd{0.025} & 0.891\sd{0.012} & 0.850\sd{0.034} \\
+& without & 0.911 & 0.904\sd{0.020} & 0.913\sd{0.020} & 0.874\sd{0.025} \\
+ArticularyWR & with gaps & 0.867 & 0.887\sd{0.015} & 0.888\sd{0.005} & 0.897\sd{0.029} \\
+& without & 0.843 & 0.894\sd{0.037} & 0.888\sd{0.011} & 0.904\sd{0.008} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -126,3 +135,155 @@ series on BasicMotions) and 0.094 on Libras. This shows how much one
 training run can vary, here also between a GPU and a CPU, and is a reminder
 that differences of this size between single runs should not be read as
 real.
+
+\subsection{Do the networks fit their training data?}\label{sec:fit}
+
+CfC and LTC were the weakest networks in the case study. This can mean
+two different things: the models generalise badly, or they are not
+trained well. To tell these apart, we trained the GRU, CfC and LTC on
+clean NATOPS with their tuned settings for a fixed number of epochs (300,
+for LTC 200), without early stopping, and recorded the accuracy on the
+training, validation and test parts after every epoch. A model that
+cannot reach a high training accuracy is under-fitted: its problem is the
+optimisation, not the generalisation. We also ran CfC once more with the
+gradient norm clipped to 1, a common remedy for unstable training of
+recurrent networks.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Fit check on clean NATOPS, tuned settings, no early stopping.
+\emph{Best train}: highest training accuracy over all epochs (for
+1.000, the first epoch that reached it).
+\emph{Kept}: the epoch with the lowest validation loss, which early
+stopping would keep, with its test accuracy. \emph{Best test}: highest
+test accuracy over all epochs, for reference only.}
+\label{tab:fit}
+\begin{tabular}{lcccc}
+\toprule
+Model & Best train & Kept epoch & Test (kept) & Best test \\
+\midrule
+GRU & 1.000 (from epoch 43) & 259 & 0.922 & 0.944 \\
+CfC & 0.785 & 53 & 0.522 & 0.594 \\
+CfC, clipping 1 & 1.000 (from epoch 277) & 192 & 0.622 & 0.700 \\
+LTC & 0.819 & 77 & 0.244 & 0.294 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:fit} shows the result. The GRU fits its training data
+completely after 43 epochs and keeps 0.922 on test, the value of
+Table~\ref{tab:tuned}. CfC never gets above 0.785 on its own training
+data, and its training loss jumps up several times during training (by
+up to 1.6 from one epoch to the next), which points to unstable
+gradients. With clipping it fits the training data completely, and its
+test accuracy rises to 0.622; the gap to the GRU therefore comes partly
+from the training, which clipping fixes, and partly from the model, since
+even a perfectly fitted CfC stays 0.3 below the GRU on test. (Without
+clipping the kept epoch gives 0.522 here against 0.617 in
+Table~\ref{tab:tuned}; the two runs differ only in the random order of
+the batches, which shows again how much a single run of CfC varies.)
+LTC reaches at most 0.819 on its training data, and its validation and
+test accuracy stay at chance level ($1/6$) during the whole run. The
+check reproduces the value of Table~\ref{tab:tuned} (0.244). A further
+check showed that the cause is the length of one time unit: with the
+times divided by 50, the same LTC fits its training data completely and
+reaches 0.911 on test.
+% TODO: point to the section on the time unit once it is written.
+
+\subsection{Can every network learn an easy task?}\label{sec:toy-networks}
+
+A model that does poorly on every real dataset might also be wrongly
+implemented. As a check of the implementations, we trained all networks on
+the artificial dataset of Section~\ref{sec:example} (the first seed: 200
+training series, 50 points, one bump early or late), with $H = 32$ and
+the two learning rates $\eta = 0.001$ and $0.01$, clean and with half of
+the points removed. The depth-3 signature solves this task almost
+perfectly (Table~\ref{tab:example-data}), so a correctly working network
+should too.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy of the networks on the artificial dataset (first
+seed, one run each), with hidden size $H = 32$ and the two learning rates
+$\eta = 0.001$ and $\eta = 0.01$. $p$ is the fraction of points removed.}
+\label{tab:toy-networks}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{$p = 0$} & \multicolumn{2}{c}{$p = 0.5$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Model & $\eta = 0.001$ & $\eta = 0.01$ & $\eta = 0.001$ & $\eta = 0.01$ \\
+\midrule
+GRU & 1.000 & 1.000 & 0.995 & 0.975 \\
+GRU without gaps & 1.000 & 1.000 & 0.990 & 0.975 \\
+LSTM & 1.000 & 1.000 & 0.990 & 0.990 \\
+CfC & 1.000 & 0.840 & 0.980 & 0.990 \\
+Neural CDE & 1.000 & 1.000 & 0.990 & 0.980 \\
+LTC & 0.500 & 1.000 & 0.975 & 0.970 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every network learns the task (Table~\ref{tab:toy-networks}): with at
+least one of the two learning rates, each reaches 1.000 on clean data and
+at least 0.975 with half of the points removed. So none of the
+implementations is broken in a way that prevents learning. The two
+exceptions are informative. CfC with $\eta = 0.01$ reaches only 0.840 on
+clean data, in line with its unstable training above. LTC with
+$\eta = 0.001$ on clean data stays at exactly 0.500 on the training,
+validation and test parts: it predicts one class for everything, and
+early stopping ends the run after 53 epochs (best epoch 3). With half of
+the points removed, that is with shorter series, the same setting
+reaches 0.975. Long series are thus a problem for LTC here as well, which
+matches the time-unit effect found above.
+
+\subsection{The same training data for every method}\label{sec:split80}
+
+In the case study the feature methods are fitted on the whole training
+set, while the networks keep 20\% of it for validation and are trained on
+the rest. This favours the feature methods. We therefore fitted the
+feature methods again on exactly the 80\% that the networks are trained
+on (the same split for every seed), on the four datasets of the case
+study and on CharacterTrajectories (Section~\ref{sec:ct}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy of the depth-3 signature with logistic regression,
+fitted on the whole training set (\emph{all}, as in
+Tables~\ref{tab:features} and~\ref{tab:ct}) or on the same 80\% that the
+networks are trained on (\emph{80\%}). $p$ is the fraction of points
+removed. $p = 0$: one run; $p > 0$: mean over three seeds.}
+\label{tab:split80}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{2}{c}{$p = 0$} & \multicolumn{2}{c}{$p = 0.3$}
+& \multicolumn{2}{c}{$p = 0.5$} & \multicolumn{2}{c}{$p = 0.7$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Dataset & all & 80\% & all & 80\% & all & 80\% & all & 80\% \\
+\midrule
+BasicMotions & 0.900 & 0.875 & 0.858 & 0.808 & 0.867 & 0.850 & 0.758 & 0.725 \\
+Libras & 0.700 & 0.717 & 0.689 & 0.644 & 0.683 & 0.631 & 0.620 & 0.596 \\
+NATOPS & 0.872 & 0.828 & 0.867 & 0.844 & 0.859 & 0.839 & 0.820 & 0.815 \\
+ArticularyWR & 0.980 & 0.977 & 0.979 & 0.976 & 0.979 & 0.979 & 0.984 & 0.980 \\
+CharacterTraj. & 0.990 & 0.983 & 0.985 & 0.982 & 0.983 & 0.983 & 0.977 & 0.973 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With less training data the feature methods lose 0.015 on average over
+all four methods, five datasets and four values of $p$, and at most 0.052
+(the depth-3 signature on Libras at $p = 0.5$). Table~\ref{tab:split80}
+shows the depth-3 signature. On ArticularyWordRecognition and
+CharacterTrajectories it hardly changes and stays the best method. On
+NATOPS it stays below the GRU at every $p$ and above CfC and LTC, as
+before. The one place where the conclusion changes is Libras: with the
+same training data, the Neural CDE (0.728 and 0.652 at $p = 0.3$ and
+$0.5$) is better than the signature (0.644 and 0.631), and the signature
+stays ahead only at $p = 0.7$ (0.596 against 0.556). The main result for
+RQ3, that the signature with a linear classifier gets close to the
+networks at a much lower cost, therefore holds with equal data, but the
+advantage of the signature with missing points on Libras is smaller than
+the case study suggests.

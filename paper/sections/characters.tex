@@ -50,24 +50,26 @@ the Neural CDE and LTC. The best validation accuracy in the search was
 \begin{table}[ht]
 \centering
 \small
-\caption{CharacterTrajectories: test accuracy. $p = 0$: one run (seed 0).
-$p > 0$: mean over three seeds, with the standard deviation in brackets.
-The best value of each column is in bold.}
+\caption{CharacterTrajectories: test accuracy. $p$ is the fraction of
+points removed. $p = 0$: one run (seed 0). $p > 0$: mean $\pm$ standard
+deviation over three seeds, i.e.\ three different random choices of the
+removed points. Top: feature methods with logistic regression; bottom:
+tuned networks. The best value of each column is in bold.}
 \label{tab:ct}
 \begin{tabular}{lcccc}
 \toprule
 Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 \midrule
-Summary stats & 0.941 & 0.925 (0.003) & 0.910 (0.004) & 0.878 (0.008) \\
-Signature $m=2$ & 0.946 & 0.944 (0.000) & 0.944 (0.001) & 0.933 (0.004) \\
-Signature $m=3$ & \textbf{0.990} & \textbf{0.985} (0.001) & \textbf{0.983} (0.002) & \textbf{0.977} (0.002) \\
-DMD & 0.499 & 0.479 (0.007) & 0.466 (0.005) & 0.434 (0.002) \\
+Summary stats & 0.941 & 0.925\sd{0.003} & 0.910\sd{0.004} & 0.878\sd{0.008} \\
+Signature depth 2 & 0.946 & 0.944\sd{0.000} & 0.944\sd{0.001} & 0.933\sd{0.004} \\
+Signature depth 3 & \textbf{0.990} & \textbf{0.985}\sd{0.001} & \textbf{0.983}\sd{0.002} & \textbf{0.977}\sd{0.002} \\
+DMD & 0.499 & 0.479\sd{0.007} & 0.466\sd{0.005} & 0.434\sd{0.002} \\
 \midrule
-GRU & 0.978 & 0.951 (0.004) & 0.956 (0.007) & 0.942 (0.006) \\
-LSTM & 0.964 & 0.964 (0.001) & 0.950 (0.016) & 0.954 (0.013) \\
-CfC & 0.511 & 0.487 (0.057) & 0.499 (0.049) & 0.705 (0.020) \\
-Neural CDE & 0.967 & 0.903 (0.067) & 0.912 (0.081) & 0.894 (0.072) \\
-LTC & 0.474 & 0.437 (0.008) & 0.430 (0.025) & 0.451 (0.049) \\
+GRU & 0.978 & 0.951\sd{0.004} & 0.956\sd{0.007} & 0.942\sd{0.006} \\
+LSTM & 0.964 & 0.964\sd{0.001} & 0.950\sd{0.016} & 0.954\sd{0.013} \\
+CfC & 0.511 & 0.487\sd{0.057} & 0.499\sd{0.049} & 0.705\sd{0.020} \\
+Neural CDE & 0.967 & 0.903\sd{0.067} & 0.912\sd{0.081} & 0.894\sd{0.072} \\
+LTC & 0.474 & 0.437\sd{0.008} & 0.430\sd{0.025} & 0.451\sd{0.049} \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -87,9 +87,10 @@ laptop CPU of Section~\ref{sec:setup}.
 \begin{table}[ht]
 \centering
 \small
-\caption{Codeforces tasks: test accuracy and macro-F1, mean over the five
-folds with the standard deviation in brackets. The best value of each
-column is in bold.}
+\caption{Codeforces tasks: test accuracy and macro-F1 with 5-fold
+cross-validation, as mean $\pm$ standard deviation over the five test
+folds. Top: majority class and feature methods with logistic regression;
+bottom: tuned networks. The best value of each column is in bold.}
 \label{tab:codeforces}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
@@ -98,18 +99,18 @@ column is in bold.}
 \cmidrule(lr){2-3} \cmidrule(lr){4-5}
 Method & Accuracy & Macro-F1 & Accuracy & Macro-F1 \\
 \midrule
-Majority class & 0.513 (0.003) & 0.339 (0.001) & 0.827 (0.000) & 0.453 (0.000) \\
-Summary stats & 0.588 (0.040) & 0.582 (0.042) & 0.829 (0.002) & 0.468 (0.015) \\
-Signature $m=2$ & 0.569 (0.035) & 0.565 (0.037) & 0.828 (0.012) & 0.500 (0.035) \\
-Signature $m=3$ & 0.574 (0.018) & 0.572 (0.019) & 0.817 (0.012) & 0.510 (0.039) \\
-DMD & 0.562 (0.028) & 0.558 (0.026) & 0.827 (0.001) & 0.456 (0.009) \\
+Majority class & 0.513\sd{0.003} & 0.339\sd{0.001} & 0.827\sd{0.000} & 0.453\sd{0.000} \\
+Summary stats & 0.588\sd{0.040} & 0.582\sd{0.042} & 0.829\sd{0.002} & 0.468\sd{0.015} \\
+Signature depth 2 & 0.569\sd{0.035} & 0.565\sd{0.037} & 0.828\sd{0.012} & 0.500\sd{0.035} \\
+Signature depth 3 & 0.574\sd{0.018} & 0.572\sd{0.019} & 0.817\sd{0.012} & 0.510\sd{0.039} \\
+DMD & 0.562\sd{0.028} & 0.558\sd{0.026} & 0.827\sd{0.001} & 0.456\sd{0.009} \\
 \midrule
-GRU & \textbf{0.591} (0.037) & \textbf{0.587} (0.033) & \textbf{0.834} (0.012) & \textbf{0.615} (0.030) \\
-GRU without gaps & 0.586 (0.053) & 0.584 (0.053) & 0.828 (0.004) & 0.467 (0.016) \\
-LSTM & 0.587 (0.028) & 0.583 (0.028) & 0.831 (0.006) & 0.584 (0.025) \\
-CfC & 0.575 (0.025) & 0.568 (0.022) & 0.830 (0.012) & 0.570 (0.065) \\
-Neural CDE & 0.575 (0.009) & 0.572 (0.008) & 0.820 (0.012) & 0.503 (0.048) \\
-LTC & 0.579 (0.037) & 0.574 (0.036) & 0.819 (0.011) & 0.460 (0.011) \\
+GRU & \textbf{0.591}\sd{0.037} & \textbf{0.587}\sd{0.033} & \textbf{0.834}\sd{0.012} & \textbf{0.615}\sd{0.030} \\
+GRU without gaps & 0.586\sd{0.053} & 0.584\sd{0.053} & 0.828\sd{0.004} & 0.467\sd{0.016} \\
+LSTM & 0.587\sd{0.028} & 0.583\sd{0.028} & 0.831\sd{0.006} & 0.584\sd{0.025} \\
+CfC & 0.575\sd{0.025} & 0.568\sd{0.022} & 0.830\sd{0.012} & 0.570\sd{0.065} \\
+Neural CDE & 0.575\sd{0.009} & 0.572\sd{0.008} & 0.820\sd{0.012} & 0.503\sd{0.048} \\
+LTC & 0.579\sd{0.037} & 0.574\sd{0.036} & 0.819\sd{0.011} & 0.460\sd{0.011} \\
 \bottomrule
 \end{tabular}
 \end{table}

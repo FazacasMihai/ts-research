@@ -56,38 +56,39 @@ accuracy is shown.
 \begin{table}[ht]
 \centering
 \small
-\caption{Test accuracy of the feature methods with logistic regression,
-with $p$ of the points removed. For $p > 0$: mean over three seeds, with
-the standard deviation in brackets. The best method of each column is in
-bold.}
+\caption{Test accuracy of the feature methods with logistic regression.
+$p$ is the fraction of points removed from every series. $p = 0$: one run
+(nothing is random). $p > 0$: mean $\pm$ standard deviation over three
+seeds, i.e.\ three different random choices of the removed points. The
+best method of each column is in bold.}
 \label{tab:features}
 \begin{tabular}{lcccc}
 \toprule
 Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 \midrule
 \multicolumn{5}{l}{\emph{BasicMotions}} \\
-Summary stats & \textbf{1.000} & \textbf{1.000} (0.000) & \textbf{0.975} (0.000) & \textbf{0.958} (0.038) \\
-Signature $m=2$ & 0.900 & 0.883 (0.029) & 0.833 (0.038) & 0.800 (0.100) \\
-Signature $m=3$ & 0.900 & 0.858 (0.063) & 0.867 (0.029) & 0.758 (0.076) \\
-DMD & 0.850 & 0.700 (0.025) & 0.683 (0.118) & 0.583 (0.063) \\
+Summary stats & \textbf{1.000} & \textbf{1.000}\sd{0.000} & \textbf{0.975}\sd{0.000} & \textbf{0.958}\sd{0.038} \\
+Signature depth 2 & 0.900 & 0.883\sd{0.029} & 0.833\sd{0.038} & 0.800\sd{0.100} \\
+Signature depth 3 & 0.900 & 0.858\sd{0.063} & 0.867\sd{0.029} & 0.758\sd{0.076} \\
+DMD & 0.850 & 0.700\sd{0.025} & 0.683\sd{0.118} & 0.583\sd{0.063} \\
 \midrule
 \multicolumn{5}{l}{\emph{Libras}} \\
-Summary stats & 0.683 & 0.669 (0.008) & 0.680 (0.031) & \textbf{0.639} (0.029) \\
-Signature $m=2$ & 0.472 & 0.407 (0.003) & 0.435 (0.021) & 0.389 (0.029) \\
-Signature $m=3$ & \textbf{0.700} & \textbf{0.689} (0.017) & \textbf{0.683} (0.025) & 0.620 (0.053) \\
-DMD & 0.389 & 0.420 (0.041) & 0.424 (0.008) & 0.380 (0.059) \\
+Summary stats & 0.683 & 0.669\sd{0.008} & 0.680\sd{0.031} & \textbf{0.639}\sd{0.029} \\
+Signature depth 2 & 0.472 & 0.407\sd{0.003} & 0.435\sd{0.021} & 0.389\sd{0.029} \\
+Signature depth 3 & \textbf{0.700} & \textbf{0.689}\sd{0.017} & \textbf{0.683}\sd{0.025} & 0.620\sd{0.053} \\
+DMD & 0.389 & 0.420\sd{0.041} & 0.424\sd{0.008} & 0.380\sd{0.059} \\
 \midrule
 \multicolumn{5}{l}{\emph{NATOPS}} \\
-Summary stats & 0.833 & 0.813 (0.012) & 0.841 (0.003) & 0.794 (0.006) \\
-Signature $m=2$ & 0.833 & 0.831 (0.003) & 0.843 (0.014) & 0.819 (0.032) \\
-Signature $m=3$ & \textbf{0.872} & \textbf{0.867} (0.015) & \textbf{0.859} (0.017) & \textbf{0.820} (0.040) \\
-DMD & 0.383 & 0.333 (0.006) & 0.315 (0.045) & 0.265 (0.042) \\
+Summary stats & 0.833 & 0.813\sd{0.012} & 0.841\sd{0.003} & 0.794\sd{0.006} \\
+Signature depth 2 & 0.833 & 0.831\sd{0.003} & 0.843\sd{0.014} & 0.819\sd{0.032} \\
+Signature depth 3 & \textbf{0.872} & \textbf{0.867}\sd{0.015} & \textbf{0.859}\sd{0.017} & \textbf{0.820}\sd{0.040} \\
+DMD & 0.383 & 0.333\sd{0.006} & 0.315\sd{0.045} & 0.265\sd{0.042} \\
 \midrule
 \multicolumn{5}{l}{\emph{ArticularyWordRecognition}} \\
-Summary stats & 0.893 & 0.904 (0.012) & 0.897 (0.012) & 0.897 (0.007) \\
-Signature $m=2$ & 0.967 & 0.942 (0.008) & 0.940 (0.007) & 0.934 (0.011) \\
-Signature $m=3$ & \textbf{0.980} & \textbf{0.979} (0.004) & \textbf{0.979} (0.004) & \textbf{0.984} (0.004) \\
-DMD & 0.187 & 0.196 (0.014) & 0.194 (0.008) & 0.176 (0.031) \\
+Summary stats & 0.893 & 0.904\sd{0.012} & 0.897\sd{0.012} & 0.897\sd{0.007} \\
+Signature depth 2 & 0.967 & 0.942\sd{0.008} & 0.940\sd{0.007} & 0.934\sd{0.011} \\
+Signature depth 3 & \textbf{0.980} & \textbf{0.979}\sd{0.004} & \textbf{0.979}\sd{0.004} & \textbf{0.984}\sd{0.004} \\
+DMD & 0.187 & 0.196\sd{0.014} & 0.194\sd{0.008} & 0.176\sd{0.031} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -128,9 +129,10 @@ and gaps.
 
 \begin{table}[ht]
 \centering
-\caption{Preliminary test accuracy, one seed (seed 0), default
-hyperparameters for the neural models. The feature methods use the same
-gaps.}
+\caption{Preliminary test accuracy, one run each (seed 0), default
+hyperparameters for the neural models. $p$ is the fraction of points
+removed; the feature methods use the same removed points. The best value
+of each column is in bold.}
 \label{tab:neural}
 \begin{tabular}{lcccc}
 \toprule
@@ -145,7 +147,7 @@ Neural CDE & 0.825 & 0.550 & \textbf{0.717} & 0.478 \\
 LTC & 0.675 & 0.725 & 0.261 & 0.189 \\
 \midrule
 Summary stats & \textbf{1.000} & \textbf{0.975} & 0.683 & 0.678 \\
-Signature $m=3$ & 0.900 & 0.850 & 0.700 & \textbf{0.711} \\
+Signature depth 3 & 0.900 & 0.850 & 0.700 & \textbf{0.711} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -177,14 +179,17 @@ and their validation accuracy.
 \begin{table}[ht]
 \centering
 \small
-\caption{Hyperparameter search on clean data (seed 0): validation accuracy
-of the chosen setting, with its learning rate $\eta$ and hidden size $H$
-in brackets. The validation sets have 8, 36, 36 and 55 series.}
+\caption{Hyperparameter search on clean data (seed 0). Each cell gives
+the validation accuracy of the chosen setting, followed in brackets by
+that setting: learning rate $\eta$ and hidden size $H$. The validation
+sets have 8, 36, 36 and 55 series.}
 \label{tab:tuning}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
 \toprule
 Model & BasicMotions & Libras & NATOPS & ArticularyWR \\
+& \footnotesize acc.\ ($\eta$, $H$) & \footnotesize acc.\ ($\eta$, $H$)
+& \footnotesize acc.\ ($\eta$, $H$) & \footnotesize acc.\ ($\eta$, $H$) \\
 \midrule
 GRU & 0.875 (0.003, 32) & 0.806 (0.01, 64) & 1.000 (0.003, 32) & 0.836 (0.01, 64) \\
 LSTM & 1.000 (0.001, 64) & 0.722 (0.01, 64) & 1.000 (0.01, 32) & 0.855 (0.01, 32) \\
@@ -214,46 +219,48 @@ accuracy (the means differ by at most 0.05).
 \begin{table}[ht]
 \centering
 \small
-\caption{Test accuracy of the tuned neural models. $p = 0$: one run
-(seed 0). $p > 0$: mean over three seeds, with the standard deviation in
-brackets. The best neural model of each column is in bold; the last row of
-each block is the depth-3 signature (Table~\ref{tab:features}).}
+\caption{Test accuracy of the tuned neural models. $p$ is the fraction of
+points removed. $p = 0$: one run (seed 0). $p > 0$: mean $\pm$ standard
+deviation over three seeds, i.e.\ three different random choices of the
+removed points. The best neural model of each column is in bold; the last
+row of each block is the depth-3 signature, repeated from
+Table~\ref{tab:features} for comparison.}
 \label{tab:tuned}
 \begin{tabular}{lcccc}
 \toprule
 Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 \midrule
 \multicolumn{5}{l}{\emph{BasicMotions}} \\
-GRU & 0.850 & \textbf{0.942} (0.014) & \textbf{0.892} (0.052) & \textbf{0.858} (0.038) \\
-LSTM & 0.800 & 0.867 (0.104) & 0.692 (0.225) & 0.842 (0.038) \\
-CfC & 0.725 & 0.708 (0.146) & 0.658 (0.080) & 0.608 (0.166) \\
-Neural CDE & \textbf{0.975} & 0.858 (0.052) & 0.675 (0.090) & 0.500 (0.050) \\
-LTC & 0.675 & 0.642 (0.076) & 0.658 (0.208) & 0.558 (0.153) \\
-Signature $m=3$ & 0.900 & 0.858 (0.063) & 0.867 (0.029) & 0.758 (0.076) \\
+GRU & 0.850 & \textbf{0.942}\sd{0.014} & \textbf{0.892}\sd{0.052} & \textbf{0.858}\sd{0.038} \\
+LSTM & 0.800 & 0.867\sd{0.104} & 0.692\sd{0.225} & 0.842\sd{0.038} \\
+CfC & 0.725 & 0.708\sd{0.146} & 0.658\sd{0.080} & 0.608\sd{0.166} \\
+Neural CDE & \textbf{0.975} & 0.858\sd{0.052} & 0.675\sd{0.090} & 0.500\sd{0.050} \\
+LTC & 0.675 & 0.642\sd{0.076} & 0.658\sd{0.208} & 0.558\sd{0.153} \\
+Signature depth 3 & 0.900 & 0.858\sd{0.063} & 0.867\sd{0.029} & 0.758\sd{0.076} \\
 \midrule
 \multicolumn{5}{l}{\emph{Libras}} \\
-GRU & \textbf{0.772} & 0.687 (0.006) & 0.617 (0.059) & 0.446 (0.069) \\
-LSTM & 0.689 & 0.607 (0.047) & 0.585 (0.023) & 0.478 (0.050) \\
-CfC & 0.461 & 0.389 (0.089) & 0.409 (0.056) & 0.426 (0.065) \\
-Neural CDE & 0.733 & \textbf{0.728} (0.047) & \textbf{0.652} (0.068) & \textbf{0.556} (0.059) \\
-LTC & 0.311 & 0.293 (0.054) & 0.280 (0.045) & 0.257 (0.036) \\
-Signature $m=3$ & 0.700 & 0.689 (0.017) & 0.683 (0.025) & 0.620 (0.053) \\
+GRU & \textbf{0.772} & 0.687\sd{0.006} & 0.617\sd{0.059} & 0.446\sd{0.069} \\
+LSTM & 0.689 & 0.607\sd{0.047} & 0.585\sd{0.023} & 0.478\sd{0.050} \\
+CfC & 0.461 & 0.389\sd{0.089} & 0.409\sd{0.056} & 0.426\sd{0.065} \\
+Neural CDE & 0.733 & \textbf{0.728}\sd{0.047} & \textbf{0.652}\sd{0.068} & \textbf{0.556}\sd{0.059} \\
+LTC & 0.311 & 0.293\sd{0.054} & 0.280\sd{0.045} & 0.257\sd{0.036} \\
+Signature depth 3 & 0.700 & 0.689\sd{0.017} & 0.683\sd{0.025} & 0.620\sd{0.053} \\
 \midrule
 \multicolumn{5}{l}{\emph{NATOPS}} \\
-GRU & \textbf{0.922} & \textbf{0.915} (0.025) & \textbf{0.891} (0.012) & \textbf{0.850} (0.034) \\
-LSTM & 0.917 & 0.861 (0.047) & 0.861 (0.040) & 0.811 (0.048) \\
-CfC & 0.617 & 0.706 (0.054) & 0.746 (0.099) & 0.756 (0.043) \\
-Neural CDE & 0.900 & 0.870 (0.031) & 0.802 (0.070) & 0.791 (0.014) \\
-LTC & 0.244 & 0.365 (0.094) & 0.381 (0.061) & 0.478 (0.068) \\
-Signature $m=3$ & 0.872 & 0.867 (0.015) & 0.859 (0.017) & 0.820 (0.040) \\
+GRU & \textbf{0.922} & \textbf{0.915}\sd{0.025} & \textbf{0.891}\sd{0.012} & \textbf{0.850}\sd{0.034} \\
+LSTM & 0.917 & 0.861\sd{0.047} & 0.861\sd{0.040} & 0.811\sd{0.048} \\
+CfC & 0.617 & 0.706\sd{0.054} & 0.746\sd{0.099} & 0.756\sd{0.043} \\
+Neural CDE & 0.900 & 0.870\sd{0.031} & 0.802\sd{0.070} & 0.791\sd{0.014} \\
+LTC & 0.244 & 0.365\sd{0.094} & 0.381\sd{0.061} & 0.478\sd{0.068} \\
+Signature depth 3 & 0.872 & 0.867\sd{0.015} & 0.859\sd{0.017} & 0.820\sd{0.040} \\
 \midrule
 \multicolumn{5}{l}{\emph{ArticularyWordRecognition}} \\
-GRU & \textbf{0.867} & \textbf{0.887} (0.015) & \textbf{0.888} (0.005) & \textbf{0.897} (0.029) \\
-LSTM & 0.840 & 0.798 (0.012) & 0.831 (0.042) & 0.879 (0.032) \\
-CfC & 0.633 & 0.671 (0.024) & 0.671 (0.032) & 0.707 (0.044) \\
-Neural CDE & 0.673 & 0.601 (0.066) & 0.724 (0.047) & 0.651 (0.070) \\
-LTC & 0.723 & 0.710 (0.012) & 0.704 (0.010) & 0.708 (0.047) \\
-Signature $m=3$ & 0.980 & 0.979 (0.004) & 0.979 (0.004) & 0.984 (0.004) \\
+GRU & \textbf{0.867} & \textbf{0.887}\sd{0.015} & \textbf{0.888}\sd{0.005} & \textbf{0.897}\sd{0.029} \\
+LSTM & 0.840 & 0.798\sd{0.012} & 0.831\sd{0.042} & 0.879\sd{0.032} \\
+CfC & 0.633 & 0.671\sd{0.024} & 0.671\sd{0.032} & 0.707\sd{0.044} \\
+Neural CDE & 0.673 & 0.601\sd{0.066} & 0.724\sd{0.047} & 0.651\sd{0.070} \\
+LTC & 0.723 & 0.710\sd{0.012} & 0.704\sd{0.010} & 0.708\sd{0.047} \\
+Signature depth 3 & 0.980 & 0.979\sd{0.004} & 0.979\sd{0.004} & 0.984\sd{0.004} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -280,8 +287,10 @@ points are left. The depth-3 signature loses only 0.080 there and is the
 better method at $p = 0.5$ and $p = 0.7$.
 \item The Neural CDE is not consistently more robust than the GRU. On
 Libras it is the best network at every $p > 0$ and loses 0.177 by
-$p = 0.7$, about half of what the GRU loses, but it stays below the
-depth-3 signature. On the other datasets it loses more than the GRU: on
+$p = 0.7$, about half of what the GRU loses. It is above the depth-3
+signature at $p = 0.3$ (0.728 against 0.689) and below it at $p = 0.5$
+and $0.7$; with the same training data for both, it is above it at
+$p = 0.5$ as well (Section~\ref{sec:split80}). On the other datasets it loses more than the GRU: on
 NATOPS 0.109 against 0.072, and on BasicMotions it falls from 0.975 to
 0.500, the largest drop of any method (at $p = 0.7$ its best epoch is 34
 on average, so it stops early). On ArticularyWordRecognition its accuracy
@@ -291,9 +300,10 @@ to 0.756) and ArticularyWordRecognition (0.633 to 0.707), and so does
 that of LTC on NATOPS (0.244 to 0.478). Both models step through every
 observation with the ncps cells, and their settings were chosen on clean
 data, so this may mean that they have difficulty with the longer
-sequences rather than with the gaps; we have not tested this.
+sequences rather than with the gaps. The controls in
+Sections~\ref{sec:fit} and~\ref{sec:toy-networks} support this.
 \end{enumerate}
-The spread over seeds is large on BasicMotions (up to 0.225), where the
+The standard deviation over seeds (the $\pm$ values) is large on BasicMotions (up to 0.225), where the
 validation set has only 8 series, and at most 0.099 on the other datasets.
 
 \subsection{Cost}\label{sec:cost}
@@ -312,16 +322,19 @@ BasicMotions, 110\,214 on NATOPS).
 
 \begin{table}[ht]
 \centering
-\caption{Size and training time on BasicMotions, $p = 0$: number of
-features or trainable parameters, total time and time per epoch (one
-seed, default settings).}
+\caption{Size and training time on clean BasicMotions (one run, default
+settings). \emph{Size}: number of features for the feature methods,
+number of trainable parameters for the networks. \emph{Time}: total
+training time in seconds on a CPU, including all epochs until
+early stopping. \emph{Per epoch}: time of one pass over the training
+set.}
 \label{tab:cost}
 \begin{tabular}{lrrr}
 \toprule
 Method & Size & Time (s) & Per epoch (s) \\
 \midrule
 Summary stats & 30 & 0.02 & -- \\
-Signature $m=3$ & 399 & 0.17 & -- \\
+Signature depth 3 & 399 & 0.17 & -- \\
 DMD & 8 & 0.03 & -- \\
 GRU & 14\,276 & 6.0 & 0.03 \\
 LSTM & 18\,948 & 4.0 & 0.02 \\
@@ -365,8 +378,11 @@ start from a low clean accuracy.
 
 For RQ3, the depth-3 signature with logistic regression gets close to the
 networks and sometimes beats them. It is the best method of all on
-ArticularyWordRecognition (0.980 against at most 0.897), much more robust
-than the networks on Libras (at $p = 0.7$ it loses 0.080, the GRU 0.326),
+ArticularyWordRecognition (0.980 against at most 0.897), more robust
+than the networks on Libras (at $p = 0.7$ it loses 0.080, the Neural CDE
+0.177 and the GRU 0.326), although there the Neural CDE is more accurate
+at $p = 0.3$, and also at $p = 0.5$ when both use the same training data
+(Section~\ref{sec:split80}),
 and 0.050 below the GRU on clean NATOPS. It is also cheaper: 0.17\,s on
 BasicMotions against 6\,s for the GRU and 82\,s for the Neural CDE on the
 same CPU (Table~\ref{tab:cost}). On BasicMotions the summary statistics
@@ -382,7 +398,8 @@ more features than there are training series on three of the four
 datasets (16\,275 features for 180 series on NATOPS), which is workable
 only because the classifier is regularised. For the neural models, the
 clean results come from one seed, and the settings were chosen on clean
-data with small validation sets. Section~\ref{sec:controls} examines two
-of the open points with control experiments, and
+data with small validation sets. Section~\ref{sec:controls} examines
+several of these points with control experiments,
+Section~\ref{sec:ct} repeats the comparison on a larger dataset, and
 Section~\ref{sec:codeforces} turns to data whose times are irregular by
 nature.
