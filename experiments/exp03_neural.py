@@ -102,7 +102,7 @@ def main():
 
     with out.open("a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
-        if not done:
+        if f.tell() == 0:  # new or empty file
             writer.writeheader()
 
         for name in args.datasets:

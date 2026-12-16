@@ -118,12 +118,26 @@ from the time gaps, and the poor results of LTC come largely from the time unit
 rather than from the model itself. The Codeforces tasks add data in which
 the timing is part of the behaviour, which random removal cannot produce.
 
+\needspace{30\baselineskip}
 \subsection*{Outline}
-Section~\ref{sec:related} reviews the related work and the published results
-on these datasets. Section~\ref{sec:model} gives the mathematical model of
-the data, the methods and the experiments, and Section~\ref{sec:example}
-works through the artificial example. Section~\ref{sec:case} presents the
-case study on four UEA datasets, Section~\ref{sec:controls} the control
-experiments, Section~\ref{sec:timeunit} the time unit,
-Section~\ref{sec:ct} a larger dataset, and
-Section~\ref{sec:codeforces} the Codeforces data.
+The rest of the paper is organised as follows.
+
+\begin{center}
+\hypersetup{pdfborder={0 0 0}}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}r@{\quad}p{0.78\textwidth}@{\quad}r@{}}
+\toprule
+\multicolumn{2}{@{}l}{Section} & Page \\
+\midrule
+\outlinerow{sec:related}{Earlier work and published results on these datasets.}
+\outlinerow{sec:model}{The problem, the missing data, the methods and the protocol.}
+\outlinerow{sec:example}{What each method sees, on two small series and a small dataset.}
+\outlinerow{sec:case}{All methods on four UEA datasets, clean and with missing points.}
+\outlinerow{sec:controls}{Five checks of where the results come from.}
+\outlinerow{sec:timeunit}{Why LTC fails with one unit per step, and a new experiment.}
+\outlinerow{sec:ct}{The comparison repeated with five times more series.}
+\outlinerow{sec:codeforces}{How the data was collected, the two tasks and the results.}
+\outlinerow{sec:conclusion}{Answers to RQ1--RQ3, limitations and next steps.}
+\bottomrule
+\end{tabular}
+\end{center}

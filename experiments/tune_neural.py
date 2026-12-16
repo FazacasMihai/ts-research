@@ -84,7 +84,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
 
     done, fields = set(), FIELDS
-    if out.exists():
+    if out.exists() and out.stat().st_size > 0:
         old = with_time_scale(pd.read_csv(out))
         done = set(zip(old.dataset, old.method, old.lr, old.hidden, old.time_scale, old.seed))
         fields = list(pd.read_csv(out, nrows=0).columns)  # keep the file's own columns
@@ -92,7 +92,7 @@ def main():
 
     with out.open("a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
-        if not done:
+        if f.tell() == 0:  # new or empty file
             writer.writeheader()
 
         for name in args.datasets:

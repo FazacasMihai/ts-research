@@ -146,6 +146,15 @@ python -m experiments.exp03_neural --datasets NATOPS --models LTC --params resul
 `results/tune_ltc_time.csv` holds the unit-1 LTC rows from `tune_neural.csv` plus the
 new runs (BasicMotions, Libras, NATOPS); `results/exp03_ltc_time.csv` the test runs.
 
+On CharacterTrajectories the same search is done by `experiments/ct_time_unit.py`, which
+runs several settings side by side and only does the missing runs when started again.
+LTC runs on Kaggle (`notebooks/kaggle_time_unit.ipynb`, push the code first), CfC on the
+laptop:
+
+```bash
+python -m experiments.ct_time_unit --model CfC --jobs 3 --threads 4
+```
+
 ## Codeforces data (experiment 3)
 
 `cf_download` samples new Codeforces users (rating 0 before a randomly chosen Div. 2/3/4

@@ -17,6 +17,19 @@
 % Standard deviation next to a mean in the tables: 0.883\sd{0.029}.
 \newcommand{\sd}[1]{\,{\footnotesize$\pm$\,#1}}
 
+% Abstract in the normal text size and almost full width, with a little space
+% between its paragraphs (amsart: small print with wide margins).
+\usepackage{etoolbox}
+\usepackage{needspace}  % keeps the outline heading and its table together
+\makeatletter
+\patchcmd{\abstract}{\Small}{\normalsize}{}{\ClassError{main}{abstract size not patched}{}}
+\patchcmd{\abstract}{\leftmargin3pc}{\leftmargin1pc}{}{\ClassError{main}{abstract margin not patched}{}}
+\patchcmd{\abstract}{\parsep\z@ \@plus\p@}{\parsep4\p@ \@plus\p@}{}{\ClassError{main}{abstract spacing not patched}{}}
+\makeatother
+
+% One row of the outline in the introduction: number, title and content, page.
+\newcommand{\outlinerow}[2]{\ref{#1} & \textbf{\nameref{#1}}\newline #2 & \pageref{#1} \\}
+
 \newtheorem{definition}{Definition}
 
 % \crcategories{...} prints the ACM CR line right under the MSC line.
@@ -57,27 +70,30 @@ signatures, dynamic mode decomposition}
 % Abstract: max 250 words.
 \begin{abstract}
 Continuous-time neural networks are often proposed for time series with
-missing values. We test this claim for the
-classification of whole series. Three continuous-time networks (CfC,
-liquid time-constant networks and neural controlled differential
-equations) are compared with the GRU and LSTM and with simple
-mathematical features (summary statistics, path signatures and dynamic
-mode decomposition) followed by logistic regression. All methods use the
-same data and the same removed points, and all networks the same
-hyperparameter search. On five UEA datasets with up to 70\% of the points
-removed at random, the continuous-time networks are neither more accurate
-nor more robust in general than a GRU that receives the time gap as an extra
-input. Control experiments show why: when points are removed completely
-at random, the gaps carry no information, and the GRU without them does
-as well. The depth-3 signature with logistic regression is the most
-accurate method on the two larger datasets and is far cheaper to compute
-than any network is to train. On a new dataset of Codeforces rating
-histories, whose times are irregular by nature, the gaps do matter: for
-predicting whether a user stays active, the GRU with the gaps reaches a
-macro-F1 of 0.615 against 0.467 without them, while the feature methods
-barely beat the majority class. We also find that the time unit is a
-hidden hyperparameter: with the times divided by 50, the accuracy of the
-liquid time-constant network on clean NATOPS rises from 0.244 to 0.917.
+missing values. We test this claim for the classification of whole series.
+Three continuous-time networks (CfC, liquid time-constant networks and
+neural controlled differential equations) are compared with the GRU and
+LSTM and with simple mathematical features (summary statistics, path
+signatures and dynamic mode decomposition) followed by logistic regression.
+All methods use the same data and the same removed points, and all networks
+the same hyperparameter search.
+
+On five UEA datasets with up to 70\% of the points removed at random, the
+continuous-time networks are neither more accurate nor more robust in
+general than a GRU that receives the time gap as an extra input. Control
+experiments show why: when points are removed completely at random, the
+gaps carry no information, and the GRU without them does as well. The
+depth-3 signature with logistic regression is the most accurate method on
+the two larger datasets and is far cheaper to compute than any network is
+to train.
+
+On a new dataset of Codeforces rating histories, whose times are irregular
+by nature, the gaps do matter: for predicting whether a user stays active,
+the GRU with the gaps reaches a macro-F1 of 0.615 against 0.467 without
+them, while the feature methods barely beat the majority class. We also
+find that the time unit is a hidden hyperparameter: with the times divided
+by 50, the accuracy of the liquid time-constant network on clean NATOPS
+rises from 0.244 to 0.917.
 \end{abstract}
 
 \maketitle
