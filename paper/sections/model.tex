@@ -24,7 +24,7 @@ time step.
 
 \subsection{Missing-data model}\label{sec:missing}
 
-All datasets used here are regularly sampled: a series has $T$ points,
+The UEA datasets used here are regularly sampled: a series has $T$ points,
 at the times $0, 1, \dots, T-1$. Irregular series are obtained by removing
 points at random. For a missing fraction $p \in [0, 1)$, each series keeps
 \[
@@ -106,7 +106,8 @@ state $h \in \mathbb{R}^H$; a linear layer maps the state after the last
 observation to $K$ class scores. All models receive the same input: the
 values are normalised per channel with the mean and standard deviation of
 the training set, and the times are counted in original time steps, so
-$\Delta t_i = 1$ when no point is missing. Series in one batch are padded
+$\Delta t_i = 1$ when no point is missing (Section~\ref{sec:timeunit}
+studies a shorter time unit for LTC). Series in one batch are padded
 to the same length, and padding never changes the output.
 
 \subsubsection*{GRU and LSTM}
@@ -149,7 +150,7 @@ $6$ semi-implicit Euler steps of length $\delta = \Delta t_i / 6$:
   \sigma_{jk} = \operatorname{sigmoid}\bigl(\gamma_{jk}(v_j - \mu_{jk})\bigr).
 \]
 Because the update divides by $\delta$, the gap of the first point is set
-to at least one time step.
+to at least one time unit.
 
 \subsubsection*{Neural CDE}
 A neural controlled differential equation \cite{kidger2020ncde} lets the

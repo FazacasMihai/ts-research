@@ -164,7 +164,9 @@ class NeuralCDEClassifier(nn.Module):
 
 def build_model(name, n_channels, n_classes, hidden=64, time_scale=1.0):
     """time_scale = length of one original step in model time units (see
-    prep.rescale_time). Only LTC needs it here: its gap clamp is one step."""
+    prep.rescale_time). LTC: the gap clamp is one step. Neural CDE: one solver
+    step per original step, so the solver does not get coarser when the time
+    unit changes."""
     if name == "GRU":
         return RNNClassifier(n_channels, n_classes, hidden, cell="gru")
     if name == "GRU_noDT":
@@ -174,7 +176,7 @@ def build_model(name, n_channels, n_classes, hidden=64, time_scale=1.0):
     if name == "CfC":
         return CfCClassifier(n_channels, n_classes, hidden)
     if name == "NeuralCDE":
-        return NeuralCDEClassifier(n_channels, n_classes, hidden)
+        return NeuralCDEClassifier(n_channels, n_classes, hidden, max_step=time_scale)
     if name == "LTC":
         return LTCClassifier(n_channels, n_classes, hidden, min_gap=time_scale)
     raise ValueError(f"unknown model {name}")

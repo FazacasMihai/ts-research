@@ -1,6 +1,6 @@
 \section{A larger dataset: CharacterTrajectories}\label{sec:ct}
 
-The four datasets of the case study are small: at most 300 training
+The four datasets of the case study are small: at most 275 training
 series, of which a fifth is kept for validation, so a test accuracy is
 based on a few hundred series at most and a validation loss on a few
 dozen. This section repeats the case study on a larger dataset of the UEA
@@ -104,12 +104,11 @@ robust than the GRU only on Libras.
 their best validation accuracy in the search was below 0.5. As on NATOPS,
 CfC becomes \emph{better} when most points are removed (0.705 at
 $p = 0.7$, for all three seeds). The series are long (median 122 steps),
-and both models were run with one time unit per original step. A first
-check on NATOPS shows that for LTC this choice matters a great deal: with
-the times divided by 50, its clean test accuracy rose from 0.244 to 0.911.
-The LTC and CfC results here should therefore be read as results for
-this time unit, not for the models in general.
-% TODO: point to the section on the time unit once it is written.
+and both models were run with one time unit per original step.
+Section~\ref{sec:timeunit} shows that for LTC this choice matters a great
+deal: with the times divided by 50 its clean test accuracy on NATOPS rose
+from 0.244 to 0.917. The LTC and CfC results here should therefore be
+read as results for this time unit, not for the models in general.
 \end{enumerate}
 
 \subsection{Cost}

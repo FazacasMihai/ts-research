@@ -80,8 +80,8 @@ point, which enter the total change $x_n - x_1$, and spreads the kept points
 over the whole series. DMD gives mixed results, in line with its large
 spread over seeds.
 
-\todo{Even removal for the neural models (in particular CfC and LTC on
-NATOPS, whose accuracy rose with $p$): not run yet.}
+This control was run only for the feature methods; for the networks it
+is left as future work (Section~\ref{sec:conclusion}).
 
 \subsection{GRU without the time gaps}
 
@@ -188,8 +188,8 @@ test accuracy stay at chance level ($1/6$) during the whole run. The
 check reproduces the value of Table~\ref{tab:tuned} (0.244). A further
 check showed that the cause is the length of one time unit: with the
 times divided by 50, the same LTC fits its training data completely and
-reaches 0.911 on test.
-% TODO: point to the section on the time unit once it is written.
+reaches 0.911 on test. Section~\ref{sec:timeunit} explains this and
+repeats the LTC experiments with the time unit as a setting.
 
 \subsection{Can every network learn an easy task?}\label{sec:toy-networks}
 
@@ -236,7 +236,7 @@ validation and test parts: it predicts one class for everything, and
 early stopping ends the run after 53 epochs (best epoch 3). With half of
 the points removed, that is with shorter series, the same setting
 reaches 0.975. Long series are thus a problem for LTC here as well, which
-matches the time-unit effect found above.
+matches the time-unit effect found above (Section~\ref{sec:timeunit}).
 
 \subsection{The same training data for every method}\label{sec:split80}
 
@@ -278,8 +278,8 @@ all four methods, five datasets and four values of $p$, and at most 0.052
 (the depth-3 signature on Libras at $p = 0.5$). Table~\ref{tab:split80}
 shows the depth-3 signature. On ArticularyWordRecognition and
 CharacterTrajectories it hardly changes and stays the best method. On
-NATOPS it stays below the GRU at every $p$ and above CfC and LTC, as
-before. The one place where the conclusion changes is Libras: with the
+NATOPS it stays below the GRU at every $p$ and above CfC and the LTC with
+one time unit per step, as before. The one place where the conclusion changes is Libras: with the
 same training data, the Neural CDE (0.728 and 0.652 at $p = 0.3$ and
 $0.5$) is better than the signature (0.644 and 0.631), and the signature
 stays ahead only at $p = 0.7$ (0.596 against 0.556). The main result for

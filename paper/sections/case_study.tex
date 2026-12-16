@@ -114,7 +114,7 @@ linear model of the whole series do not describe the shape of a movement,
 and that interpolating over gaps smooths away part of what is left; it
 also drops the most with missing points on NATOPS and BasicMotions.
 \end{enumerate}
-The spread over seeds is at most 0.118 (DMD on BasicMotions, $p = 0.5$)
+The standard deviation over seeds is at most 0.118 (DMD on BasicMotions, $p = 0.5$)
 and below 0.06 in most cells, so differences of a few hundredths between
 methods are not significant with three seeds.
 
@@ -165,7 +165,7 @@ The Neural CDE was first solved with a single Runge--Kutta step per
 segment, so removing points also removed solver steps. With that solver
 its accuracy at $p = 0.5$ was 0.475 on BasicMotions and 0.472 on Libras.
 With one step per original time step (Section~\ref{sec:neural}) it is
-0.550 and 0.478, the same at $p = 0$. The coarser solver therefore
+0.550 and 0.478, and the results at $p = 0$ do not change. The coarser solver therefore
 explains only a small part of the drop.
 
 \subsection{Hyperparameter search}
@@ -201,8 +201,8 @@ LTC & 1.000 (0.01, 32) & 0.333 (0.01, 32) & 0.250 (0.003, 32) & 0.673 (0.01, 64)
 \end{table}
 
 The default setting ($\eta = 10^{-3}$, $H = 64$) was chosen in only 4 of
-the 20 cases, so the search changes the comparison. LTC learned little on
-Libras and NATOPS: its best validation accuracy was 0.333 and 0.250,
+the 20 cases, so the search changes the comparison. With one time unit per
+step, LTC learned little on Libras and NATOPS: its best validation accuracy was 0.333 and 0.250,
 against a chance level of 0.067 and 0.167. The validation sets are
 small, so several settings often reach the same accuracy and the choice
 falls to small differences in the validation loss; on BasicMotions one
@@ -224,18 +224,21 @@ points removed. $p = 0$: one run (seed 0). $p > 0$: mean $\pm$ standard
 deviation over three seeds, i.e.\ three different random choices of the
 removed points. The best neural model of each column is in bold; the last
 row of each block is the depth-3 signature, repeated from
-Table~\ref{tab:features} for comparison.}
+Table~\ref{tab:features} for comparison. \emph{LTC, $s = 0.02$}: LTC with
+the times divided by 50 and its own search (Section~\ref{sec:timeunit});
+not run on ArticularyWordRecognition.}
 \label{tab:tuned}
 \begin{tabular}{lcccc}
 \toprule
 Method & $p = 0$ & $p = 0.3$ & $p = 0.5$ & $p = 0.7$ \\
 \midrule
 \multicolumn{5}{l}{\emph{BasicMotions}} \\
-GRU & 0.850 & \textbf{0.942}\sd{0.014} & \textbf{0.892}\sd{0.052} & \textbf{0.858}\sd{0.038} \\
+GRU & 0.850 & 0.942\sd{0.014} & 0.892\sd{0.052} & 0.858\sd{0.038} \\
 LSTM & 0.800 & 0.867\sd{0.104} & 0.692\sd{0.225} & 0.842\sd{0.038} \\
 CfC & 0.725 & 0.708\sd{0.146} & 0.658\sd{0.080} & 0.608\sd{0.166} \\
 Neural CDE & \textbf{0.975} & 0.858\sd{0.052} & 0.675\sd{0.090} & 0.500\sd{0.050} \\
 LTC & 0.675 & 0.642\sd{0.076} & 0.658\sd{0.208} & 0.558\sd{0.153} \\
+LTC, $s = 0.02$ & 0.950 & \textbf{0.975}\sd{0.025} & \textbf{0.983}\sd{0.014} & \textbf{0.933}\sd{0.052} \\
 Signature depth 3 & 0.900 & 0.858\sd{0.063} & 0.867\sd{0.029} & 0.758\sd{0.076} \\
 \midrule
 \multicolumn{5}{l}{\emph{Libras}} \\
@@ -244,6 +247,7 @@ LSTM & 0.689 & 0.607\sd{0.047} & 0.585\sd{0.023} & 0.478\sd{0.050} \\
 CfC & 0.461 & 0.389\sd{0.089} & 0.409\sd{0.056} & 0.426\sd{0.065} \\
 Neural CDE & 0.733 & \textbf{0.728}\sd{0.047} & \textbf{0.652}\sd{0.068} & \textbf{0.556}\sd{0.059} \\
 LTC & 0.311 & 0.293\sd{0.054} & 0.280\sd{0.045} & 0.257\sd{0.036} \\
+LTC, $s = 0.02$ & 0.594 & 0.498\sd{0.114} & 0.461\sd{0.100} & 0.457\sd{0.083} \\
 Signature depth 3 & 0.700 & 0.689\sd{0.017} & 0.683\sd{0.025} & 0.620\sd{0.053} \\
 \midrule
 \multicolumn{5}{l}{\emph{NATOPS}} \\
@@ -252,6 +256,7 @@ LSTM & 0.917 & 0.861\sd{0.047} & 0.861\sd{0.040} & 0.811\sd{0.048} \\
 CfC & 0.617 & 0.706\sd{0.054} & 0.746\sd{0.099} & 0.756\sd{0.043} \\
 Neural CDE & 0.900 & 0.870\sd{0.031} & 0.802\sd{0.070} & 0.791\sd{0.014} \\
 LTC & 0.244 & 0.365\sd{0.094} & 0.381\sd{0.061} & 0.478\sd{0.068} \\
+LTC, $s = 0.02$ & 0.917 & 0.859\sd{0.045} & 0.839\sd{0.068} & 0.831\sd{0.033} \\
 Signature depth 3 & 0.872 & 0.867\sd{0.015} & 0.859\sd{0.017} & 0.820\sd{0.040} \\
 \midrule
 \multicolumn{5}{l}{\emph{ArticularyWordRecognition}} \\
@@ -278,7 +283,10 @@ The Neural CDE is the best on BasicMotions and close to the GRU on NATOPS
 and Libras, but far behind on ArticularyWordRecognition (0.673 against
 0.867), where several of its settings were unstable during the search
 (validation loss above 3). LTC is the weakest model on BasicMotions,
-Libras and NATOPS, and CfC the weakest on ArticularyWordRecognition.
+Libras and NATOPS, and CfC the weakest on ArticularyWordRecognition. For
+LTC this is largely caused by the time unit: with the times divided by 50
+(Section~\ref{sec:timeunit}), it reaches 0.950 on BasicMotions and 0.917
+on NATOPS.
 \item With missing points, the GRU with the time gap as input loses at
 most 0.072 (NATOPS, $p = 0.7$) on BasicMotions, NATOPS and
 ArticularyWordRecognition, but on
@@ -301,10 +309,13 @@ that of LTC on NATOPS (0.244 to 0.478). Both models step through every
 observation with the ncps cells, and their settings were chosen on clean
 data, so this may mean that they have difficulty with the longer
 sequences rather than with the gaps. The controls in
-Sections~\ref{sec:fit} and~\ref{sec:toy-networks} support this.
+Sections~\ref{sec:fit} and~\ref{sec:toy-networks} support this, and
+Section~\ref{sec:timeunit} explains it for LTC: with a shorter time unit
+its accuracy on NATOPS no longer rises with $p$.
 \end{enumerate}
-The standard deviation over seeds (the $\pm$ values) is large on BasicMotions (up to 0.225), where the
-validation set has only 8 series, and at most 0.099 on the other datasets.
+The standard deviation over seeds (the $\pm$ values) is large on
+BasicMotions (up to 0.225), where the validation set has only 8 series,
+and at most 0.114 on the other datasets.
 
 \subsection{Cost}\label{sec:cost}
 
@@ -313,7 +324,7 @@ classifier takes less than 0.4\,s on BasicMotions and Libras, and at most
 1.9\,s on any dataset (depth-3 signature on NATOPS, with 16\,275
 features). The neural models have between 14\,000 and 34\,000 trainable
 parameters and are much slower to train (Table~\ref{tab:cost}). LTC is the
-most expensive, about 80 times slower per epoch than the GRU on
+most expensive, about 75 times slower per epoch than the GRU on
 BasicMotions, mainly because every step solves its ODE in six sub-steps. Note
 that the size of the depth-3 signature grows with the cube of the number
 of channels, while the size of the neural models grows mainly with $H$;
@@ -366,27 +377,31 @@ For RQ1, the continuous-time models are not better than the GRU and LSTM
 on clean data in our setting. After an equal search, the GRU is the best
 neural model on three of the four datasets; the Neural CDE is the best on
 BasicMotions and close on two more, CfC is clearly behind, and LTC hardly
-learned on Libras and NATOPS.
+learned on Libras and NATOPS with one time unit per step. With a shorter
+time unit LTC comes close to the GRU on NATOPS and to the Neural CDE on
+BasicMotions, but stays behind on Libras (Section~\ref{sec:timeunit}).
 
 For RQ2, we found no evidence that the continuous-time models handle
 missing data better in general. With missing points, the GRU with the
 time gap as input stays within 0.072 of its clean accuracy on three
 datasets and fails only on Libras. The Neural CDE is the more robust
 network on Libras, but loses more than the GRU on BasicMotions and NATOPS.
-CfC and LTC show no advantage; where their accuracy rises with $p$, they
-start from a low clean accuracy.
+CfC and LTC show no advantage with one time unit per step; where their
+accuracy rises with $p$, they start from a low clean accuracy. With a
+shorter time unit, LTC is the best network on BasicMotions at every
+$p > 0$, but not on NATOPS or Libras (Section~\ref{sec:timeunit}).
 
 For RQ3, the depth-3 signature with logistic regression gets close to the
 networks and sometimes beats them. It is the best method of all on
-ArticularyWordRecognition (0.980 against at most 0.897), more robust
-than the networks on Libras (at $p = 0.7$ it loses 0.080, the Neural CDE
-0.177 and the GRU 0.326), although there the Neural CDE is more accurate
-at $p = 0.3$, and also at $p = 0.5$ when both use the same training data
-(Section~\ref{sec:split80}),
-and 0.050 below the GRU on clean NATOPS. It is also cheaper: 0.17\,s on
+ArticularyWordRecognition (0.980 against at most 0.897) and 0.050 below
+the GRU on clean NATOPS. On Libras it is more robust than the networks
+(at $p = 0.7$ it loses 0.080, the Neural CDE 0.177 and the GRU 0.326),
+although the Neural CDE is more accurate there at $p = 0.3$, and also at
+$p = 0.5$ when both use the same training data
+(Section~\ref{sec:split80}). It is also much cheaper: 0.17\,s on
 BasicMotions against 6\,s for the GRU and 82\,s for the Neural CDE on the
 same CPU (Table~\ref{tab:cost}). On BasicMotions the summary statistics
-are better than every network.
+are as good as the best network.
 
 The case study has clear limitations. The datasets are small (40 to 275
 training series), so a single wrong prediction moves the accuracy by up to

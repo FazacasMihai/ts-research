@@ -1,6 +1,6 @@
 """Recompute the result tables of the paper from the CSV files in results/.
 
-Every number in Tables 3-7 of the case study comes from here: means and
+Every number in the case-study tables comes from here: means and
 standard deviations over seeds (sample standard deviation, n - 1), the
 chosen hyperparameters and the costs. The two control experiments
 (results/control_*.csv) and the Codeforces experiment (results/cf_results*.csv)
@@ -92,10 +92,17 @@ def main():
     # Table 6: tuned neural models, every results/exp03_*.csv except the first run.
     files = [f for f in sorted(RESULTS.glob("exp03_*.csv")) if f.name != "exp03_preliminary.csv"]
     tuned = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    # Runs with another time unit (exp03_ltc_time.csv) are separate rows,
+    # e.g. "LTC, s = 0.02"; without this they would be dropped as duplicates.
+    ts = tuned["time_scale"].fillna(1.0) if "time_scale" in tuned else 1.0
+    other = ts != 1.0
+    tuned.loc[other, "method"] = [f"{m}, s = {x:g}" for m, x in
+                                  zip(tuned.method[other], ts[other])]
     tuned = tuned.drop_duplicates(["dataset", "missing_frac", "seed", "method"])
     print("\nTable 6 uses:", ", ".join(f.name for f in files))
+    order = NEURAL + sorted(set(tuned.method) - set(NEURAL))
     for name in DATASETS:
-        rows = [(m, accuracy_by_frac(tuned, name, m)) for m in NEURAL
+        rows = [(m, accuracy_by_frac(tuned, name, m)) for m in order
                 if ((tuned.dataset == name) & (tuned.method == m)).any()]
         rows.append(("Signature depth 3", accuracy_by_frac(feats, name, "Signature depth 3")))
         print_rows(f"Table 6, tuned neural models: {name}", rows, header, args.latex)
@@ -115,6 +122,23 @@ def main():
         rows.append((m, [f"{r.n_params}", f"{r.seconds:.1f}", f"{r.seconds / r.epochs:.2f}"]))
     print_rows("Table 7, cost on BasicMotions (p = 0)", rows,
                ["size", "time (s)", "per epoch (s)"], args.latex)
+
+    # Time unit for LTC: best setting per unit, on the validation set (seed 0).
+    if (RESULTS / "tune_ltc_time.csv").exists():
+        lt = pd.read_csv(RESULTS / "tune_ltc_time.csv")
+        rows = []
+        for name in DATASETS:
+            sub = lt[lt.dataset == name]
+            if sub.empty:
+                continue
+            cells = []
+            for s_ in sorted(sub.time_scale.unique(), reverse=True):
+                best = sub[sub.time_scale == s_].sort_values("val_loss").iloc[0]
+                cells += [f"{best.val_accuracy:.3f}", f"{best.val_loss:.3f}"]
+            rows.append((name, cells))
+        units = sorted(lt.time_scale.unique(), reverse=True)
+        print_rows("Time unit for LTC (validation acc. and loss of the best setting)", rows,
+                   [f"s={u:g} {k}" for u in units for k in ("acc", "loss")], args.latex)
 
     # Control 1: the same number of points removed at random or evenly spaced.
     random_runs = pd.concat([tuned, feats[feats.method == "Signature depth 3"]])

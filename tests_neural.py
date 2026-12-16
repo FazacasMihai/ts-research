@@ -169,5 +169,10 @@ fit_s = rescale_time(fit, 0.1)
 assert torch.allclose(fit_s.t, fit.t * 0.1) and fit_s.x is fit.x
 assert build_model("LTC", 3, 2, hidden=16, time_scale=0.1).min_gap == 0.1
 assert build_model("LTC", 3, 2, hidden=16).min_gap == 1.0
+# The Neural CDE keeps one solver step per original step in any time unit.
+cde_s = build_model("NeuralCDE", 3, 2, hidden=16, time_scale=0.1)
+assert cde_s.max_step == 0.1 and build_model("NeuralCDE", 3, 2, hidden=16).max_step == 1.0
+assert cde_s.on_grid(torch.zeros(1, 4, 4), torch.tensor([[0.0, 0.1, 0.3, 0.4]]),
+                     torch.tensor([4])).shape[1] == 5
 
 print("neural-model checks passed")

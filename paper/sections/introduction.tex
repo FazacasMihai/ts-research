@@ -76,9 +76,10 @@ active, the GRU with the gaps reaches a macro-F1 of 0.615 against 0.467
 without them, and every feature method stays at most 0.510. Finally, LTC
 and CfC are hard to train on our datasets, and for LTC the reason is a
 setting that is usually left implicit: the length of one unit of time.
-With the times of NATOPS divided by 50, the test accuracy of LTC rises from
-0.244 to 0.911 (Section~\ref{sec:fit}).
-% TODO: point to the section on the time unit once it is written.
+With the times divided by 50, LTC goes from the weakest network to the
+best one on BasicMotions with missing points, and on clean NATOPS its
+test accuracy rises from 0.244 to 0.917, level with the GRU (0.922)
+(Section~\ref{sec:timeunit}).
 
 \subsection*{Contributions}
 \begin{itemize}
@@ -94,7 +95,8 @@ Codeforces rating histories, with two tasks fixed before any model was
 run, and the observation that the time gaps matter there but not under
 random removal.
 \item The finding that the time unit is a hidden hyperparameter of
-continuous-time networks that can decide whether LTC learns at all.
+continuous-time networks that can decide whether LTC learns at all, with
+a short explanation of why and a repeated LTC experiment.
 \item An artificial example, computed exactly, that shows the information
 added by the third level of the signature.
 \end{itemize}
@@ -112,7 +114,7 @@ both families are compared on the same missing points, together with the
 cost of each method. In addition, the control experiments test the
 explanations instead of assuming them, which changes two conclusions one
 might draw from the main tables: the robustness of the GRU does not come
-from the time gaps, and the poor results of LTC come from the time unit
+from the time gaps, and the poor results of LTC come largely from the time unit
 rather than from the model itself. The Codeforces tasks add data in which
 the timing is part of the behaviour, which random removal cannot produce.
 
@@ -122,5 +124,6 @@ on these datasets. Section~\ref{sec:model} gives the mathematical model of
 the data, the methods and the experiments, and Section~\ref{sec:example}
 works through the artificial example. Section~\ref{sec:case} presents the
 case study on four UEA datasets, Section~\ref{sec:controls} the control
-experiments, Section~\ref{sec:ct} a larger dataset, and
+experiments, Section~\ref{sec:timeunit} the time unit,
+Section~\ref{sec:ct} a larger dataset, and
 Section~\ref{sec:codeforces} the Codeforces data.

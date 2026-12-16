@@ -1,0 +1,110 @@
+\section{The time unit of continuous-time networks}\label{sec:timeunit}
+
+All networks of the case study receive the times in original steps, so
+one unit of time is the distance between two neighbouring points
+(Section~\ref{sec:neural}). For the GRU and the LSTM this is only the
+scale of one input channel. For LTC and CfC the time enters the dynamics
+themselves, and the controls of Section~\ref{sec:controls} suggested that
+this choice decides whether LTC can learn at all. This section explains
+why and repeats the LTC experiments with the time unit chosen like every
+other setting.
+
+\subsection{Why the unit matters}
+Multiply all times by a factor $s$, so that one original step becomes $s$
+units. In the LTC update of Section~\ref{sec:neural} the step length
+$\delta$ appears only in the ratio $C_k / \delta$, so an LTC with time
+unit $s$ and capacitances $C_k$ computes exactly the same as an LTC with
+unit $1$ and capacitances $C_k / s$. The two models can represent the
+same functions; they differ only in where training starts, since the
+initial values of $C_k$ are fixed by the library and do not depend on the
+data. The same holds for CfC, where $\Delta t_i$ multiplies
+$W_a u + b_a$, so changing the unit rescales $W_a$ and $b_a$.
+
+The starting point matters because it fixes how long LTC remembers. Let
+$G_k = g_k + \sum_j w_{jk} \sigma_{jk}$ be the total conductance of neuron
+$k$. One solver step keeps the fraction
+$\bigl(C_k / \delta\bigr) / \bigl(C_k / \delta + G_k\bigr)
+= 1 / \bigl(1 + G_k \delta / C_k\bigr)$ of the old state, so over a gap
+$\Delta t$, split into six steps,
+\[
+  \Bigl(1 + \frac{G_k\, \Delta t}{6\, C_k}\Bigr)^{-6}
+  \approx \exp\Bigl(-\frac{G_k}{C_k}\, \Delta t\Bigr)
+\]
+of the state survives. The state therefore forgets on a time scale of
+$C_k / G_k$ units. If this is short compared with the length of the
+series, the state at the last point, from which the class is predicted,
+hardly depends on the beginning of the series, and the gradients that
+reach the early inputs are tiny. A NATOPS series has 51 points, so with
+one unit per step a neuron has to remember over 50 units; with the times
+divided by 50 the whole series spans one unit. This may also explain why
+the accuracy of LTC \emph{rose} on NATOPS when points were removed
+(Table~\ref{tab:tuned}): with fewer points the last state depends on
+fewer, more widely spaced steps, and the model sees more of the series
+before it forgets. The failure on the artificial task with full-length
+series (Section~\ref{sec:toy-networks}) fits the same picture.
+
+\subsection{Experiment}
+We repeated the search for LTC on BasicMotions, Libras and NATOPS with the
+time unit as a third setting: all times multiplied by $s \in \{1, 0.1,
+0.02\}$, together with the grid of learning rates and hidden sizes of
+Section~\ref{sec:design}, with the lowest validation loss on clean data
+deciding as before. The smallest gap of the first point is scaled with
+the times. The runs for $s = 1$ are those of the case study.
+ArticularyWordRecognition, CharacterTrajectories and the Codeforces tasks
+were not repeated for lack of time: the LTC search alone took 24 hours on
+ArticularyWordRecognition (CPU), 2.7 hours on CharacterTrajectories (GPU)
+and 4.7 hours on Codeforces (CPU).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Search for LTC with the time unit as a setting (clean data,
+seed 0). For each time unit $s$ (times multiplied by $s$), the
+validation accuracy and the validation loss of the best learning rate and
+hidden size. The lowest loss of each row, in bold, chooses the setting.}
+\label{tab:timeunit}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{$s = 1$} & \multicolumn{2}{c}{$s = 0.1$} & \multicolumn{2}{c}{$s = 0.02$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Dataset & acc. & loss & acc. & loss & acc. & loss \\
+\midrule
+BasicMotions & 1.000 & 0.230 & 1.000 & 0.015 & 1.000 & \textbf{0.000} \\
+Libras & 0.333 & 2.259 & 0.583 & 1.359 & 0.611 & \textbf{1.175} \\
+NATOPS & 0.250 & 1.535 & 0.944 & 0.191 & 1.000 & \textbf{0.031} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The shortest unit wins on all three datasets (Table~\ref{tab:timeunit}),
+with $\eta = 0.01$, $H = 32$ on BasicMotions, $\eta = 0.001$, $H = 32$ on
+Libras and $\eta = 0.01$, $H = 64$ on NATOPS. On NATOPS the validation
+accuracy goes from 0.250 (chance is 0.167) to 1.000, on Libras from 0.333 to 0.611.
+With these settings we ran the test protocol of the case study again;
+the results are the rows ``LTC, $s = 0.02$'' of Table~\ref{tab:tuned}.
+\begin{itemize}
+\item On BasicMotions LTC goes from the weakest network to the best one
+with missing points: 0.975, 0.983 and 0.933 at $p = 0.3$, $0.5$ and
+$0.7$, against at most 0.942 for any other network. Several of these runs only stopped at the limit of 500
+epochs, so they might improve further with more epochs.
+\item On NATOPS it reaches 0.917 on clean data, against 0.922 for the
+GRU, and loses 0.086 by $p = 0.7$, a little more than the GRU (0.072).
+Its accuracy no longer rises when points are removed.
+\item On Libras it roughly doubles (0.311 to 0.594 on clean data) but
+stays below the GRU and the Neural CDE, except at $p = 0.7$, where it is
+level with the GRU (0.457 against 0.446). Its spread over seeds is the
+largest of all networks there (up to 0.114).
+\end{itemize}
+
+For CfC the unit matters much less. In the fit check of
+Section~\ref{sec:fit}, with the times divided by 10 and by 50, its test
+accuracy on clean NATOPS moved from 0.522 to 0.561 and 0.617, while
+gradient clipping alone raised it to 0.622. The weakness of CfC is
+therefore mainly a matter of unstable training, not of the time unit.
+
+The lesson is that the time unit is a hyperparameter of continuous-time
+networks, even though it is rarely mentioned as one: it does not change
+what the model can represent, but it decides how long the model remembers
+at the start of training. The LTC results of Sections~\ref{sec:ct}
+and~\ref{sec:codeforces}, which use one original step and one week as the
+unit, should be read with this in mind.

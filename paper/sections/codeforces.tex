@@ -37,7 +37,7 @@ in the processed data and are not published.
 
 \subsection{Tasks}
 
-The input of both tasks is a user's first $K = 20$ rated contests, as a
+The input of both tasks is a user's first 20 rated contests, as a
 series with three channels: the rating after the contest, the rating
 change in it, and $\log(1 + \text{rank})$. The time of each point is the
 number of days since the first contest. The median gap between two
@@ -56,8 +56,8 @@ The thresholds were fixed before any model was run, with one rule agreed
 in advance: they could be changed once, using only the label counts, if
 the smaller class had less than 15\% of the users. The \emph{active} label
 first used a window of 90 days, which left only 8.7\% inactive users; the
-window was then set to 30 days, the longest window that satisfies the
-rule. This gives 1\,000 users for \emph{rise} (48.7\% positive) and
+window was then set to 30 days, the longest of the windows we looked at
+(7, 14, 21, 30, 45 and 60 days) that satisfies the rule. This gives 1\,000 users for \emph{rise} (48.7\% positive) and
 1\,528 users for \emph{active} (82.7\% positive).
 
 \subsection{Protocol}
@@ -128,7 +128,9 @@ whose path contains the times, reaches 0.503, close to the depth-3
 signature (0.510), which describes the same kind of path; it is below
 the GRU in every fold, by 0.08 to 0.13. LTC receives the
 gaps too, but stays at the level of the majority class (0.460); in
-every fold its macro-F1 is between 0.451 and 0.475.
+every fold its macro-F1 is between 0.451 and 0.475. Its time unit of one
+week was not tuned, and Section~\ref{sec:timeunit} shows that this can
+decide whether LTC learns.
 \item The feature methods hardly beat the majority class on
 \emph{active}: the depth-3 signature reaches 0.510 macro-F1 and its
 accuracy is even below the majority class. The signature receives the
@@ -153,10 +155,10 @@ an LTC run took on average 210\,s on \emph{rise} and 487\,s on
 most expensive model here: its search took 7.3 hours, and a run took on
 average 34 minutes on \emph{rise} and 2.4 hours on \emph{active}, with a
 large spread (from 4 minutes to 6.4 hours) because other jobs ran on the
-same machine at the same time. This is because a long gap gets one
-solver step per week, and the histories span up to about 250 weeks.
+same machine at the same time. It is slow here because a long gap gets
+one solver step per week, and the histories span up to about 250 weeks.
 
 Two limitations are specific to this experiment. Both tasks only include
-users who stayed for at least 20 (or 30) contests, about a fifth of all
-newcomers, so the results do not describe new users in general. And the
+users who stayed for at least 20 (or 30) contests, about a fifth (or a
+seventh) of all newcomers, so the results do not describe new users in general. And the
 labels were chosen by us; other thresholds may give a different ranking.

@@ -54,9 +54,31 @@ Statistics]: Time series analysis}
 differential equations, closed-form continuous-time networks, path
 signatures, dynamic mode decomposition}
 
-% Abstract (max 250 words): to be written after the full results.
-% \begin{abstract}
-% \end{abstract}
+% Abstract: max 250 words.
+\begin{abstract}
+Continuous-time neural networks are often proposed for time series with
+missing values. We test this claim for the
+classification of whole series. Three continuous-time networks (CfC,
+liquid time-constant networks and neural controlled differential
+equations) are compared with the GRU and LSTM and with simple
+mathematical features (summary statistics, path signatures and dynamic
+mode decomposition) followed by logistic regression. All methods use the
+same data and the same removed points, and all networks the same
+hyperparameter search. On five UEA datasets with up to 70\% of the points
+removed at random, the continuous-time networks are neither more accurate
+nor more robust in general than a GRU that receives the time gap as an extra
+input. Control experiments show why: when points are removed completely
+at random, the gaps carry no information, and the GRU without them does
+as well. The depth-3 signature with logistic regression is the most
+accurate method on the two larger datasets and is far cheaper to compute
+than any network is to train. On a new dataset of Codeforces rating
+histories, whose times are irregular by nature, the gaps do matter: for
+predicting whether a user stays active, the GRU with the gaps reaches a
+macro-F1 of 0.615 against 0.467 without them, while the feature methods
+barely beat the majority class. We also find that the time unit is a
+hidden hyperparameter: with the times divided by 50, the accuracy of the
+liquid time-constant network on clean NATOPS rises from 0.244 to 0.917.
+\end{abstract}
 
 \maketitle
 
@@ -66,10 +88,11 @@ signatures, dynamic mode decomposition}
 \input{sections/example}
 \input{sections/case_study}
 \input{sections/controls}
+\input{sections/timeunit}
 \input{sections/characters}
 \input{sections/codeforces}
-% Conclusion: to be written after the full results.
-% \input{sections/conclusion}
+
+\input{sections/conclusion}
 
 \bibliographystyle{acm}
 \bibliography{references}

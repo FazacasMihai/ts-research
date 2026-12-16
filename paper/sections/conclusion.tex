@@ -1,7 +1,76 @@
 \section{Conclusion and future work}\label{sec:conclusion}
 
-\todo{Main findings in a few sentences.}
+We compared three continuous-time networks (CfC, LTC and the Neural CDE),
+two recurrent networks (GRU and LSTM) and simple mathematical features
+with logistic regression (summary statistics, path signatures and DMD) on
+the classification of whole time series, under one protocol: the same
+data, the same randomly removed points and the same search for every
+network. The comparison used five UEA datasets with 0 to 70\% of the
+points removed, five control experiments, and the rating histories of
+Codeforces users, whose times are irregular by nature.
 
-\todo{Future work: a dataset with naturally irregular times (Codeforces
-rating histories; label: reaching the next rank within $N$ contests), more
-datasets and seeds, structured missingness.}
+\subsection*{Answers to the research questions}
+\emph{RQ1.} On regularly sampled data the continuous-time networks are
+not better than the GRU, which is the best network on three of the four
+datasets of the case study and on CharacterTrajectories. The Neural CDE
+is the best network on BasicMotions; CfC stays behind the GRU everywhere.
+
+\emph{RQ2.} When points are removed at random, the continuous-time
+networks are not more robust in general. The GRU with the gap as an
+extra input loses at most 0.072 on three of the four datasets, and the
+Neural CDE is more robust than it only on Libras. The controls explain
+why the GRU does so well: when points are removed completely at random,
+the gaps carry no information about the class, and the GRU without them
+is just as good. On the Codeforces data, where the timing is part of the
+behaviour, this changes: for predicting whether a user stays active, the
+GRU with the gaps reaches a macro-F1 of 0.615 against 0.467 without them.
+
+\emph{RQ3.} The depth-3 signature with logistic regression gets close to
+the networks and sometimes beats them, at a small fraction of the cost.
+It is the most accurate method on ArticularyWordRecognition (0.980) and
+CharacterTrajectories (0.990, and 0.977 with 70\% of the points removed),
+and it suffers from long gaps rather than from having fewer points. It is
+weaker on Libras, where the Neural CDE is more accurate at $p = 0.3$,
+and on the Codeforces task \emph{active}, where the feature methods barely
+beat the majority class while the GRU uses the gaps. DMD with a few eigenvalue features is not enough
+for classification. The artificial example shows why the depth matters:
+two series with the same summary statistics and the same signature up to
+depth 2 are separated by the third level.
+
+\subsection*{The time unit}
+The most unexpected result concerns a setting that is usually left
+implicit. Measuring time in original steps made LTC the weakest network on
+three of the four datasets of the case study;
+with the times divided by 50, chosen on the validation set like every
+other setting, it became the best network on BasicMotions with missing
+points and level with the GRU on clean NATOPS. Changing the unit does not
+change what the model can represent, but it decides how long the model
+remembers at the start of training. Comparisons of continuous-time
+networks should therefore report the time unit and treat it as a
+hyperparameter.
+
+\subsection*{Limitations}
+The UEA datasets of the case study are small, the clean results of the
+networks come from one seed and the others from three, so differences of
+a few hundredths should not be read as real. Points were removed
+completely at random, the easiest kind of missing data. The time unit was
+tuned only for LTC and only on three datasets, so the LTC results on
+ArticularyWordRecognition, CharacterTrajectories and Codeforces, and the
+CfC results everywhere, may be too low. Finally, the networks were not
+run with evenly removed points, so for them we cannot fully separate the
+effect of fewer points from that of uneven gaps.
+
+\subsection*{Future work}
+\begin{itemize}
+\item Tune the time unit for all continuous-time networks on all
+datasets, together with gradient clipping for CfC, which made it fit its
+training data in the fit check.
+\item Missing data that is not completely at random: long gaps, or more
+observations when something changes, where the gaps carry information as
+on Codeforces.
+\item The even-removal control for the networks, and more seeds for the
+clean results.
+\item On Codeforces, features that describe the most recent part of a
+history, such as the signature of the last contests, since the signal
+that the networks find there is probably in the most recent gaps.
+\end{itemize}

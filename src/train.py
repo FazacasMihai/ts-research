@@ -59,6 +59,8 @@ def train_model(model, train, val, epochs=500, patience=50, lr=1e-3,
         if epoch - best_epoch >= patience:
             break
 
+    if best_state is None:  # the validation loss was NaN in every epoch
+        raise RuntimeError("validation loss was never finite; training diverged")
     model.load_state_dict(best_state)
     return {"epochs": epoch, "best_epoch": best_epoch, "val_loss": best_loss,
             "seconds": time.perf_counter() - start}
