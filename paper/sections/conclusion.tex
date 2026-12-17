@@ -43,7 +43,9 @@ implicit. Measuring time in original steps made LTC the weakest network on
 three of the four datasets of the case study;
 with the times divided by 50, chosen on the validation set like every
 other setting, it became the best network on BasicMotions with missing
-points and level with the GRU on clean NATOPS. Changing the unit does not
+points and level with the GRU on clean NATOPS and on
+CharacterTrajectories, where its clean accuracy rose from 0.474 to 0.954.
+Changing the unit does not
 change what the model can represent, but it decides how long the model
 remembers at the start of training. Comparisons of continuous-time
 networks should therefore report the time unit and treat it as a
@@ -54,9 +56,9 @@ The UEA datasets of the case study are small, the clean results of the
 networks come from one seed and the others from three, so differences of
 a few hundredths should not be read as real. Points were removed
 completely at random, the easiest kind of missing data. The time unit was
-tuned only for LTC and only on three datasets, so the LTC results on
-ArticularyWordRecognition, CharacterTrajectories and Codeforces, and the
-CfC results everywhere, may be too low. Finally, the networks were not
+tuned for LTC on four datasets and for CfC only on
+CharacterTrajectories, so the LTC results on ArticularyWordRecognition
+and Codeforces, and the CfC results elsewhere, may be too low. Finally, the networks were not
 run with evenly removed points, so for them we cannot fully separate the
 effect of fewer points from that of uneven gaps.
 

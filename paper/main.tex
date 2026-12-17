@@ -84,16 +84,15 @@ general than a GRU that receives the time gap as an extra input. Control
 experiments show why: when points are removed completely at random, the
 gaps carry no information, and the GRU without them does as well. The
 depth-3 signature with logistic regression is the most accurate method on
-the two larger datasets and is far cheaper to compute than any network is
-to train.
+the two larger datasets and is far cheaper than any network.
 
 On a new dataset of Codeforces rating histories, whose times are irregular
 by nature, the gaps do matter: for predicting whether a user stays active,
 the GRU with the gaps reaches a macro-F1 of 0.615 against 0.467 without
 them, while the feature methods barely beat the majority class. We also
 find that the time unit is a hidden hyperparameter: with the times divided
-by 50, the accuracy of the liquid time-constant network on clean NATOPS
-rises from 0.244 to 0.917.
+by 50, the clean accuracy of the liquid time-constant network rises from
+0.244 to 0.917 on NATOPS and from 0.474 to 0.954 on CharacterTrajectories.
 \end{abstract}
 
 \maketitle

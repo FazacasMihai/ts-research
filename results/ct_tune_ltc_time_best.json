@@ -1,0 +1,9 @@
+{
+  "CharacterTrajectories": {
+    "LTC": {
+      "lr": 0.01,
+      "hidden": 32,
+      "time_scale": 0.02
+    }
+  }
+}

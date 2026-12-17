@@ -44,16 +44,16 @@ before it forgets. The failure on the artificial task with full-length
 series (Section~\ref{sec:toy-networks}) fits the same picture.
 
 \subsection{Experiment}
-We repeated the search for LTC on BasicMotions, Libras and NATOPS with the
+For LTC we repeated the search on four datasets (BasicMotions, Libras,
+NATOPS and CharacterTrajectories) with the
 time unit as a third setting: all times multiplied by $s \in \{1, 0.1,
 0.02\}$, together with the grid of learning rates and hidden sizes of
 Section~\ref{sec:design}, with the lowest validation loss on clean data
 deciding as before. The smallest gap of the first point is scaled with
-the times. The runs for $s = 1$ are those of the case study.
-ArticularyWordRecognition, CharacterTrajectories and the Codeforces tasks
+the times. The runs for $s = 1$ are those of the case study and of
+Section~\ref{sec:ct}. ArticularyWordRecognition and the Codeforces tasks
 were not repeated for lack of time: the LTC search alone took 24 hours on
-ArticularyWordRecognition (CPU), 2.7 hours on CharacterTrajectories (GPU)
-and 4.7 hours on Codeforces (CPU).
+ArticularyWordRecognition and 4.7 hours on Codeforces (CPU).
 
 \begin{table}[ht]
 \centering
@@ -72,16 +72,18 @@ Dataset & acc. & loss & acc. & loss & acc. & loss \\
 BasicMotions & 1.000 & 0.230 & 1.000 & 0.015 & 1.000 & \textbf{0.000} \\
 Libras & 0.333 & 2.259 & 0.583 & 1.359 & 0.611 & \textbf{1.175} \\
 NATOPS & 0.250 & 1.535 & 0.944 & 0.191 & 1.000 & \textbf{0.031} \\
+CharacterTraj. & 0.463 & 1.588 & 0.926 & 0.280 & 0.979 & \textbf{0.093} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The shortest unit wins on all three datasets (Table~\ref{tab:timeunit}),
+The shortest unit wins on all four datasets (Table~\ref{tab:timeunit}),
 with $\eta = 0.01$, $H = 32$ on BasicMotions, $\eta = 0.001$, $H = 32$ on
-Libras and $\eta = 0.01$, $H = 64$ on NATOPS. On NATOPS the validation
+Libras, $\eta = 0.01$, $H = 64$ on NATOPS and $\eta = 0.01$, $H = 32$ on
+CharacterTrajectories. On NATOPS the validation
 accuracy goes from 0.250 (chance is 0.167) to 1.000, on Libras from 0.333 to 0.611.
-With these settings we ran the test protocol of the case study again;
-the results are the rows ``LTC, $s = 0.02$'' of Table~\ref{tab:tuned}.
+With these settings we ran the test protocol again; the results are the
+rows ``LTC, $s = 0.02$'' of Tables~\ref{tab:tuned} and~\ref{tab:ct}.
 \begin{itemize}
 \item On BasicMotions LTC goes from the weakest network to the best one
 with missing points: 0.975, 0.983 and 0.933 at $p = 0.3$, $0.5$ and
@@ -94,17 +96,24 @@ Its accuracy no longer rises when points are removed.
 stays below the GRU and the Neural CDE, except at $p = 0.7$, where it is
 level with the GRU (0.457 against 0.446). Its spread over seeds is the
 largest of all networks there (up to 0.114).
+\item On CharacterTrajectories it goes from 0.474 to 0.954 on clean data,
+and from 0.43--0.45 to 0.93--0.96 with points removed: level with the GRU
+and the LSTM, and above the Neural CDE at every $p > 0$
+(Section~\ref{sec:ct}).
 \end{itemize}
 
 For CfC the unit matters much less. In the fit check of
 Section~\ref{sec:fit}, with the times divided by 10 and by 50, its test
 accuracy on clean NATOPS moved from 0.522 to 0.561 and 0.617, while
-gradient clipping alone raised it to 0.622. The weakness of CfC is
-therefore mainly a matter of unstable training, not of the time unit.
+gradient clipping alone raised it to 0.622. On CharacterTrajectories we
+searched the unit for CfC as for LTC: it chose $s = 0.1$, which raised its
+clean accuracy from 0.511 to 0.601 but lowered it with points removed
+(Table~\ref{tab:ct}). The weakness of CfC is therefore mainly a matter of
+unstable training, not of the time unit.
 
 The lesson is that the time unit is a hyperparameter of continuous-time
 networks, even though it is rarely mentioned as one: it does not change
 what the model can represent, but it decides how long the model remembers
-at the start of training. The LTC results of Sections~\ref{sec:ct}
-and~\ref{sec:codeforces}, which use one original step and one week as the
-unit, should be read with this in mind.
+at the start of training. The LTC results on ArticularyWordRecognition
+and on Codeforces (Section~\ref{sec:codeforces}), which use one original
+step and one week as the unit, should be read with this in mind.

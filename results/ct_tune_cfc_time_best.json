@@ -1,0 +1,9 @@
+{
+  "CharacterTrajectories": {
+    "CfC": {
+      "lr": 0.003,
+      "hidden": 64,
+      "time_scale": 0.1
+    }
+  }
+}

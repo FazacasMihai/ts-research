@@ -54,7 +54,9 @@ the Neural CDE and LTC. The best validation accuracy in the search was
 points removed. $p = 0$: one run (seed 0). $p > 0$: mean $\pm$ standard
 deviation over three seeds, i.e.\ three different random choices of the
 removed points. Top: feature methods with logistic regression; bottom:
-tuned networks. The best value of each column is in bold.}
+tuned networks with one time unit per original step, and CfC and LTC
+with the times multiplied by the unit $s$ chosen in their own search
+(Section~\ref{sec:timeunit}). The best value of each column is in bold.}
 \label{tab:ct}
 \begin{tabular}{lcccc}
 \toprule
@@ -70,6 +72,8 @@ LSTM & 0.964 & 0.964\sd{0.001} & 0.950\sd{0.016} & 0.954\sd{0.013} \\
 CfC & 0.511 & 0.487\sd{0.057} & 0.499\sd{0.049} & 0.705\sd{0.020} \\
 Neural CDE & 0.967 & 0.903\sd{0.067} & 0.912\sd{0.081} & 0.894\sd{0.072} \\
 LTC & 0.474 & 0.437\sd{0.008} & 0.430\sd{0.025} & 0.451\sd{0.049} \\
+CfC, $s = 0.1$ & 0.601 & 0.424\sd{0.042} & 0.461\sd{0.023} & 0.544\sd{0.119} \\
+LTC, $s = 0.02$ & 0.954 & 0.963\sd{0.008} & 0.956\sd{0.004} & 0.931\sd{0.013} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -100,15 +104,21 @@ their ranking is reversed here. Their split, architecture and training
 settings differ from ours, so the numbers can only be compared roughly;
 but the result agrees with the case study, where the Neural CDE was more
 robust than the GRU only on Libras.
-\item CfC and LTC fail on this dataset: about 0.5 or less on clean data, and
-their best validation accuracy in the search was below 0.5. As on NATOPS,
-CfC becomes \emph{better} when most points are removed (0.705 at
-$p = 0.7$, for all three seeds). The series are long (median 122 steps),
-and both models were run with one time unit per original step.
-Section~\ref{sec:timeunit} shows that for LTC this choice matters a great
-deal: with the times divided by 50 its clean test accuracy on NATOPS rose
-from 0.244 to 0.917. The LTC and CfC results here should therefore be
-read as results for this time unit, not for the models in general.
+\item With one time unit per original step, CfC and LTC fail on this
+dataset: about 0.5 or less on clean data, and their best validation
+accuracy in the search was below 0.5. As on NATOPS, CfC becomes
+\emph{better} when most points are removed (0.705 at $p = 0.7$, for all
+three seeds). The series are long (median 122 steps), so we searched the
+time unit for both models, as in Section~\ref{sec:timeunit}. For LTC this
+decides everything: the search chose $s = 0.02$ (validation accuracy
+0.979, against 0.463 with one unit per step), and LTC then reaches 0.954
+on clean data and 0.931 to 0.963 with points removed, with a spread over
+seeds of at most 0.013. That is level with the GRU and the LSTM, above
+the Neural CDE at every $p > 0$, and still below the depth-3 signature.
+For CfC the search chose $s = 0.1$ (validation accuracy 0.604 against
+0.491); its clean accuracy rises to 0.601, but with points removed it is
+lower than before (0.424 to 0.544), and it stays far behind the other
+networks.
 \end{enumerate}
 
 \subsection{Cost}
@@ -119,7 +129,11 @@ laptop CPU, a training run took on average 156\,s for the GRU, 101\,s for
 the LSTM and 98\,s for CfC, and the search for these three models 2.4
 hours. On the Kaggle GPU, a run of the Neural CDE took on average
 18 minutes and one of LTC 19 minutes; their searches took 1.5 and 2.7
-hours. So even on a GPU the Neural CDE needs about seven times longer
+hours. The search over the two shorter time units took 5.3 hours for LTC
+on two GPUs (four runs at a time, 19 hours of training in all) and 4.1
+hours of training for CfC on the laptop CPU (three runs at a time),
+and a test run of LTC with $s = 0.02$ took 30 minutes on average. So even
+on a GPU the Neural CDE needs about seven times longer
 than the GRU on the CPU, and at least 50 times longer than the depth-3
 signature, which is also more accurate. Three runs (one LSTM run at
 $p = 0.3$ and one search run each of the GRU and CfC) were interrupted
