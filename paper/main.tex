@@ -1,5 +1,5 @@
-% Target: Studia Universitatis Babes-Bolyai Informatica (amsart, max 16 pages,
-% abstract max 250 words, BibTeX style acm).
+% Target journal: Data Mining and Knowledge Discovery (see journal_choice.md).
+% Draft layout: amsart, BibTeX style acm; abstract max 250 words.
 \documentclass{amsart}
 
 \usepackage[utf8]{inputenc}
@@ -9,7 +9,19 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+% References in the style of Springer journals (author-year, as asked by
+% Data Mining and Knowledge Discovery); build with biber instead of bibtex.
+\usepackage[backend=biber,style=biblatex-spbasic]{biblatex}
+\addbibresource{references.bib}
+% Springer: "Kidger et al. (2020)" in the text, all authors in the list,
+% which is sorted by first author, then year.
+\ExecuteBibliographyOptions{uniquelist=false,uniquename=false,maxsortnames=1,minsortnames=1,
+  maxcitenames=2,mincitenames=1,maxbibnames=99}
+% "Hambly and Lyons (2010)" in the text; the list keeps "Hambly B, Lyons T".
+\AtEveryCitekey{\renewcommand*{\finalnamedelim}{\addspace\bibstring{and}\space}}
 \usepackage{hyperref}
+% Links in dark blue text instead of coloured boxes around every citation.
+\hypersetup{colorlinks=true,allcolors=blue!50!black}
 
 % Visible placeholder; remove every \todo before submitting.
 \DeclareRobustCommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
@@ -21,6 +33,9 @@
 % between its paragraphs (amsart: small print with wide margins).
 \usepackage{etoolbox}
 \usepackage{needspace}  % keeps the outline heading and its table together
+% Author-year citations cannot be hyphenated; a little extra stretch lets
+% TeX break such lines instead of letting them run into the margin.
+\setlength{\emergencystretch}{1.5em}
 \makeatletter
 \patchcmd{\abstract}{\Small}{\normalsize}{}{\ClassError{main}{abstract size not patched}{}}
 \patchcmd{\abstract}{\leftmargin3pc}{\leftmargin1pc}{}{\ClassError{main}{abstract margin not patched}{}}
@@ -70,15 +85,16 @@ signatures, dynamic mode decomposition}
 % Abstract: max 250 words.
 \begin{abstract}
 Continuous-time neural networks are often proposed for time series with
-missing values. We test this claim for the classification of whole series.
-Three continuous-time networks (CfC, liquid time-constant networks and
-neural controlled differential equations) are compared with the GRU and
-LSTM and with simple mathematical features (summary statistics, path
+missing values. We test this claim for classifying whole series.
+Three continuous-time networks (closed-form continuous-time networks, liquid
+time-constant networks and neural controlled differential equations) are
+compared with two recurrent networks, the gated recurrent unit (GRU) and the
+long short-term memory network, and with simple mathematical features (summary statistics, path
 signatures and dynamic mode decomposition) followed by logistic regression.
-All methods use the same data and the same removed points, and all networks
-the same hyperparameter search.
+All methods see the same removed points, and all networks get the same
+hyperparameter search.
 
-On five UEA datasets with up to 70\% of the points removed at random, the
+On five benchmark datasets with up to 70\% of the points removed at random, the
 continuous-time networks are neither more accurate nor more robust in
 general than a GRU that receives the time gap as an extra input. Control
 experiments show why: when points are removed completely at random, the
@@ -86,11 +102,10 @@ gaps carry no information, and the GRU without them does as well. The
 depth-3 signature with logistic regression is the most accurate method on
 the two larger datasets and is far cheaper than any network.
 
-On a new dataset of Codeforces rating histories, whose times are irregular
-by nature, the gaps do matter: for predicting whether a user stays active,
+On new Codeforces rating histories, whose times are naturally irregular, the gaps do matter: for predicting whether a user stays active,
 the GRU with the gaps reaches a macro-F1 of 0.615 against 0.467 without
-them, while the feature methods barely beat the majority class. We also
-find that the time unit is a hidden hyperparameter: with the times divided
+them, while the feature methods barely beat the majority class. The time
+unit is also a hidden hyperparameter: with the times divided
 by 50, the clean accuracy of the liquid time-constant network rises from
 0.244 to 0.917 on NATOPS and from 0.474 to 0.954 on CharacterTrajectories.
 \end{abstract}
@@ -109,7 +124,23 @@ by 50, the clean accuracy of the liquid time-constant network rises from
 
 \input{sections/conclusion}
 
-\bibliographystyle{acm}
-\bibliography{references}
+\section*{Statements and Declarations}
+
+\subsection*{Competing interests} The author has no competing interests to
+declare that are relevant to the content of this article.
+
+\subsection*{Funding} No funding was received for conducting this study.
+
+\subsection*{Data availability} The UEA datasets are publicly available from
+the UEA \& UCR time series classification archive \parencite{bagnall2018uea}.
+The Codeforces rating histories were collected through the public
+Codeforces API (Section~\ref{sec:codeforces}); user names are not published,
+and the data can be collected again with the scripts in the repository
+below.
+
+\subsection*{Code availability} The code, the tests and the results of every
+run are available at \url{https://github.com/FazacasMihai/ts-research}.
+
+\printbibliography
 
 \end{document}

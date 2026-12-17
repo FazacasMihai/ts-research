@@ -3,20 +3,21 @@
 Many real time series are not sampled on a regular grid. Sensors fail or
 skip readings, medical measurements are taken when a patient needs them,
 and user activity is recorded only when something happens. The usual
-neural models for sequences, the LSTM \cite{hochreiter1997lstm} and the
-GRU \cite{cho2014gru}, read one value per step and have no notion of the
+neural models for sequences, the long short-term memory network (LSTM)
+\parencite{hochreiter1997lstm} and the gated recurrent unit (GRU)
+\parencite{cho2014gru}, read one value per step and have no notion of the
 time between two values, so irregular data has to be filled in first or
 the time gap has to be added as an extra input.
 
 Two families of methods use the observation times directly. The first
 consists of neural networks whose hidden state evolves in continuous
-time: liquid time-constant networks (LTC) \cite{hasani2021ltc}, their
-closed-form approximation (CfC) \cite{hasani2022cfc}, and neural controlled
-differential equations (Neural CDE) \cite{kidger2020ncde}. The second are
+time: liquid time-constant networks (LTC) \parencite{hasani2021ltc}, their
+closed-form approximation (CfC) \parencite{hasani2022cfc}, and neural controlled
+differential equations (Neural CDE) \parencite{kidger2020ncde}. The second are
 mathematical features of the series followed by a simple classifier: path
-signatures \cite{chen1958integration, lyons2022sigml}, which describe the
-shape of the path and accept uneven times, and dynamic mode decomposition
-\cite{schmid2010dmd}, which summarises the series by the eigenvalues of a
+signatures \parencite{chen1958integration, lyons2022sigml}, which describe the
+shape of the path and accept uneven times, and dynamic mode decomposition (DMD)
+\parencite{schmid2010dmd}, which summarises the series by the eigenvalues of a
 linear model of its dynamics. The features are much cheaper to compute
 than the networks are to train. This work compares the two families under
 one protocol and asks three questions:
@@ -40,9 +41,10 @@ same removed points. The comparison is made at three levels.
 \item A small artificial example (Section~\ref{sec:example}) shows step by
 step what each method sees, and why the signature needs depth 3 to tell
 an early rise from a late one.
-\item Five public datasets of the UEA archive \cite{bagnall2018uea}, from
+\item Five public datasets of the UEA (University of East Anglia) archive
+\parencite{bagnall2018uea}, from
 which we remove 30, 50 or 70\% of the points of every series at random,
-following the protocol of Kidger et al.\ \cite{kidger2020ncde}
+following the protocol of \textcite{kidger2020ncde}
 (Sections~\ref{sec:case} and~\ref{sec:ct}). Five control experiments
 (Section~\ref{sec:controls}) then check how the results arise: removal of
 evenly spaced points instead of random ones, the GRU without the gaps,
@@ -104,13 +106,11 @@ added by the third level of the signature.
 \end{itemize}
 
 \subsection*{Originality}
-The works we build on study these methods separately. Kidger et al.\
-\cite{kidger2020ncde} compare the Neural CDE with recurrent and ODE-based
+The works we build on study these methods separately. \textcite{kidger2020ncde} compare the Neural CDE with recurrent and ODE-based
 networks under random removal, but on one dataset
 (CharacterTrajectories) and without CfC, LTC or
-feature methods; Hasani et al.\ \cite{hasani2021ltc, hasani2022cfc}
-compare LTC and CfC with other networks; Morrill et al.\
-\cite{morrill2020generalised} compare the variants of the signature
+feature methods; \textcite{hasani2021ltc, hasani2022cfc}
+compare LTC and CfC with other networks; \textcite{morrill2020generalised} compare the variants of the signature
 method with each other. Here
 both families are compared on the same missing points, together with the
 cost of each method. In addition, the control experiments test the
@@ -125,7 +125,6 @@ the timing is part of the behaviour, which random removal cannot produce.
 The rest of the paper is organised as follows.
 
 \begin{center}
-\hypersetup{pdfborder={0 0 0}}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{@{}r@{\quad}p{0.78\textwidth}@{\quad}r@{}}
 \toprule

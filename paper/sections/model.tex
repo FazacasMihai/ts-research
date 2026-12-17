@@ -6,6 +6,31 @@ The notation follows the code in the project repository
 (Section~\ref{sec:setup}), so every formula below is the one that is
 actually computed.
 
+\subsection*{What differs from earlier work}
+The individual methods are taken from the literature; what is our own is
+the way they are compared and checked.
+\begin{itemize}
+\item \emph{One protocol for both families.} Earlier studies compare
+continuous-time networks with other networks
+\parencite{kidger2020ncde, hasani2021ltc} or variants of the signature
+method with each other \parencite{morrill2020generalised}. Here every
+method sees exactly the same removed points (fixed seeds), every network
+gets the same hyperparameter search, and cost is measured next to
+accuracy (Section~\ref{sec:design}).
+\item \emph{Implementations that respect the gaps.} CfC and LTC are run
+in our own loop around the library cells, because the library wrappers
+handle the gaps incorrectly, and the Neural CDE is solved with as many
+steps as the points a gap replaces; padding never changes the output
+(Sections~\ref{sec:neural} and~\ref{sec:setup}).
+\item \emph{Controls that test the explanations}
+(Section~\ref{sec:controls}): even instead of random removal with the
+same number of points, and the GRU without the gaps.
+\item \emph{The time unit as a hyperparameter} of continuous-time networks,
+with an explanation of why it matters (Section~\ref{sec:timeunit}).
+\item \emph{Naturally irregular data} with labels fixed before any model
+was run (Section~\ref{sec:codeforces}).
+\end{itemize}
+
 \subsection{Problem}
 
 A labelled dataset is a set of pairs $(\mathbf{x}, y)$, where $y \in
@@ -44,7 +69,7 @@ The first family turns every series into a fixed-length feature vector
 and trains a linear classifier on it. The features are standardised with
 the mean and variance of the training set, and the classifier is a
 multinomial logistic regression with $L_2$ regularisation, with the
-default settings of scikit-learn \cite{pedregosa2011sklearn}. No
+default settings of scikit-learn \parencite{pedregosa2011sklearn}. No
 hyperparameter of this family is tuned.
 
 \subsubsection*{Summary statistics (baseline)}
@@ -57,8 +82,8 @@ times, and serve as the simplest baseline.
 The observations are joined by straight lines into a continuous path
 $X \colon [t_1, t_n] \to \mathbb{R}^d$. Time is added as an extra channel,
 $X_t = (t, x(t))$, and the path is started at the origin by a basepoint
-\cite{morrill2020generalised}, so $d = c + 1$. The signature of $X$ is the
-sequence of its iterated integrals \cite{chen1958integration,
+\parencite{morrill2020generalised}, so $d = c + 1$. The signature of $X$ is the
+sequence of its iterated integrals \parencite{chen1958integration,
 lyons2022sigml}: for a word $(i_1, \dots, i_k)$ with
 $i_j \in \{1, \dots, d\}$,
 \[
@@ -71,18 +96,18 @@ $1 \le k \le m$, which gives $d + d^2 + \dots + d^m$ numbers. For one
 straight segment with increment $\delta \in \mathbb{R}^d$ the level-$k$
 term is $\delta^{\otimes k} / k!$, and the signatures of consecutive
 segments are combined with Chen's identity
-\cite{chen1958integration}, $S(X * Y) = S(X) \otimes S(Y)$, where $*$
+\parencite{chen1958integration}, $S(X * Y) = S(X) \otimes S(Y)$, where $*$
 joins two paths end to end. The signature therefore works directly with
 uneven times: a long gap is simply a long segment of the path. Because
 time only increases along the path, no part of it is retraced, and by the
-uniqueness theorem of Hambly and Lyons \cite{hambly2010uniqueness} the
+uniqueness theorem of \textcite{hambly2010uniqueness} the
 full (untruncated) signature determines the path. We use depths $m = 2$
 and $m = 3$.
 
 \subsubsection*{Dynamic mode decomposition}
-The Koopman operator \cite{koopman1931, mezic2005spectral} describes a
+The Koopman operator \parencite{koopman1931, mezic2005spectral} describes a
 dynamical system through linear dynamics of functions of its state, and
-DMD \cite{schmid2010dmd, kutz2016dmd} estimates its leading eigenvalues
+DMD \parencite{schmid2010dmd, kutz2016dmd} estimates its leading eigenvalues
 from data. DMD needs equally spaced points, so a series with missing
 points is first interpolated linearly back onto its original grid of $T$
 points. With $q = 5$ delays, the series $s_1, \dots, s_T \in \mathbb{R}^c$
@@ -111,13 +136,13 @@ studies a shorter time unit for LTC). Series in one batch are padded
 to the same length, and padding never changes the output.
 
 \subsubsection*{GRU and LSTM}
-The GRU \cite{cho2014gru} and the LSTM \cite{hochreiter1997lstm} are the
+The GRU \parencite{cho2014gru} and the LSTM \parencite{hochreiter1997lstm} are the
 standard discrete-time baselines. They do not model time, so the gap is
 given to them as an extra input channel: the input at step $i$ is
 $(x_i, \Delta t_i)$.
 
 \subsubsection*{CfC}
-Closed-form continuous-time networks \cite{hasani2022cfc} replace the
+Closed-form continuous-time networks \parencite{hasani2022cfc} replace the
 solution of an ODE by a formula in which the elapsed time appears
 explicitly. With $u = \phi\bigl(W[x_i; h_{i-1}] + b\bigr)$, where $\phi$
 is a scaled $\tanh$, the update is
@@ -131,7 +156,7 @@ so the gap $\Delta t_i$ decides how far the state moves from one value
 towards the other.
 
 \subsubsection*{LTC}
-In liquid time-constant networks \cite{hasani2021ltc} every neuron $k$
+In liquid time-constant networks \parencite{hasani2021ltc} every neuron $k$
 follows an ODE whose time constant depends on the input,
 \[
   C_k \frac{dv_k}{dt} = g_k\bigl(e_k - v_k\bigr)
@@ -153,7 +178,7 @@ Because the update divides by $\delta$, the gap of the first point is set
 to at least one time unit.
 
 \subsubsection*{Neural CDE}
-A neural controlled differential equation \cite{kidger2020ncde} lets the
+A neural controlled differential equation \parencite{kidger2020ncde} lets the
 data drive the hidden state. The observations, with time as an extra
 channel, are joined by straight lines into a path
 $X \colon [t_1, t_n] \to \mathbb{R}^{c+1}$, and
@@ -186,7 +211,7 @@ points. The test set is not used for any choice.
 
 \subsubsection*{Data}
 We use four multivariate datasets of the UEA archive
-\cite{bagnall2018uea}, with their official
+\parencite{bagnall2018uea}, with their official
 train/test splits (Table~\ref{tab:datasets}). Within each dataset all
 series have the same length and the classes are balanced. A larger
 dataset with series of different lengths is studied in

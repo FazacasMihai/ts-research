@@ -1,9 +1,10 @@
 {
-    // LaTeX Workshop: build with pdflatex + bibtex (latexmk would need Perl).
+    // LaTeX Workshop: build with pdflatex + biber (biblatex references;
+    // latexmk would need Perl).
     "latex-workshop.latex.recipes": [
         {
-            "name": "pdflatex -> bibtex -> pdflatex x2",
-            "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
+            "name": "pdflatex -> biber -> pdflatex x2",
+            "tools": ["pdflatex", "biber", "pdflatex", "pdflatex"]
         }
     ],
     "latex-workshop.latex.recipe.default": "first",

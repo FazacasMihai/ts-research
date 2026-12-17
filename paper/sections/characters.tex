@@ -4,8 +4,8 @@ The four datasets of the case study are small: at most 275 training
 series, of which a fifth is kept for validation, so a test accuracy is
 based on a few hundred series at most and a validation loss on a few
 dozen. This section repeats the case study on a larger dataset of the UEA
-archive \cite{bagnall2018uea}, CharacterTrajectories, which is also the
-dataset on which Kidger et al.\ \cite{kidger2020ncde} tested the Neural
+archive \parencite{bagnall2018uea}, CharacterTrajectories, which is also the
+dataset on which \textcite{kidger2020ncde} tested the Neural
 CDE with missing points (Section~\ref{sec:related}).
 
 \subsection{Data and protocol}
@@ -96,8 +96,7 @@ not reach the signature, but they lose little when points are removed
 \item The Neural CDE is close to the GRU on clean data (0.967 against
 0.978), but not more robust. With missing points its mean is 0.89 to 0.91,
 with a large spread: seeds 0 and 2 give 0.91 to 0.97, while seed 1 gives
-0.82 to 0.83 at every $p$. For comparison, Kidger et al.\
-\cite{kidger2020ncde} report 0.987, 0.988 and 0.986 for the Neural CDE at
+0.82 to 0.83 at every $p$. For comparison, \textcite{kidger2020ncde} report 0.987, 0.988 and 0.986 for the Neural CDE at
 $p = 0.3, 0.5, 0.7$, and 0.936, 0.913 and 0.904 for a GRU with the gap as
 input. Our Neural CDE is thus lower than theirs, and our GRU higher, so
 their ranking is reversed here. Their split, architecture and training

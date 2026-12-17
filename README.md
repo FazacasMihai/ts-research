@@ -223,5 +223,11 @@ python -m experiments.exp03_neural --params results/tune_neural_best.json \
 ## Paper
 
 `paper/main.tex` (amsart) includes the chapters in `paper/sections/`; the bibliography is
-`paper/references.bib`.
-Compile with `latexmk -pdf main.tex` inside `paper/`, or upload the folder to Overleaf.
+`paper/references.bib`, printed with biblatex in the author-year style of Springer
+journals (`biblatex-spbasic`, run with biber). Inside `paper/`:
+
+```bash
+pdflatex main && biber main && pdflatex main && pdflatex main
+```
+
+or `latexmk -pdf main.tex`, or upload the folder to Overleaf.
